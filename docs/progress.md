@@ -70,4 +70,4 @@ Branch: `feature/opcache-check` · Brief: `docs/opcache-brief.md` · Vorige ledg
 ## Session state
 
 - Phase 2, slice 1 (enige slice). Local stack: N/A.
-- Phase 5. Next: commit (incl. .gitignore) + PR; daarna gebruiker review → merge + tag v2.15.0 + release (niet pre-release). Open: Oxygen stond inactief op dev.local (vraag gebruiker).
+- Phase 5. Gecommit (0deb0eb, incl. .gitignore), PR #12 geopend. Next: daarna gebruiker review → merge + tag v2.15.0 + release (niet pre-release). Open: Oxygen stond inactief op dev.local (vraag gebruiker).
