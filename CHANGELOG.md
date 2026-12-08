@@ -2,6 +2,16 @@
 
 Alle noemenswaardige wijzigingen in PDK Theme Options worden hier bijgehouden.
 
+## [2.15.0] — 2026-12-08
+
+### Nieuwe module: OPcache-controle
+
+- **Module OPcache-controle** (standaard uit, eigen tab "OPcache-controle"). Toont de live OPcache-status van de PHP-omgeving die de request afhandelt: geheugen, interned strings, scripts, hit rate, restarts, "actief sinds", revalidate-instelling en server load in een tabel met de kolommen Controle, Ingesteld, Huidig en Oordeel (wat is ingesteld, wat is de huidige waarde, en het oordeel per check: Goed, Let op, Probleem, Onbekend) volgens vaste drempels. Alleen lezen: geen reset-knop, geen scriptlijst, geen nieuwe opties. Zie `docs/modules/opcache.md`
+- **Netjes zonder OPcache.** Ontbrekende extensie, OPcache uit (onder WP-CLI telt `opcache.enable_cli`), `disable_functions`, `opcache.restrict_api` of `opcache.file_cache_only` geven een melding in plaats van een fout
+- **MCP-ability `opcache-get-status`.** Alleen-lezen ability voor beheerders (`manage_options`), geregistreerd als de modules OPcache-controle en AI-agent toegang aan staan. Geeft state, melding, `sapi`, de waarden, een blok `settings` met de ingestelde directives, load en de checks terug
+- **Advies voor de OPcache-instellingen.** Onder de tabel een sectie "Advies" met aanbevolen waarden voor `memory_consumption`, `interned_strings_buffer`, `max_accelerated_files` en `revalidate_freq` (met reden, en de gewijzigde directives als tabel Directive / Settings om in te voeren in de php.ini editor van Enhance), ook als `advice` in de ability
+- **`pdk-mu-installer/` is ongewijzigd.**
+
 ## [2.14.0] — 2026-11-13
 
 ### Nieuwe module: SEO Health Check
