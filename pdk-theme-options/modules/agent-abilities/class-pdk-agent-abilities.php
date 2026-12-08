@@ -156,6 +156,26 @@ class PDK_Agent_Abilities {
 							],
 						'load'    => [ 'type' => [ 'array', 'null' ], 'items' => [ 'type' => 'number' ] ],
 						'checks'  => [ 'type' => 'object' ],
+						'advice'  => [
+							'type'       => [ 'object', 'null' ],
+							'properties' => [
+								'items' => [
+									'type'  => 'array',
+									'items' => [
+										'type'       => 'object',
+										'properties' => [
+											'setting'     => [ 'type' => 'string' ],
+											'current'     => [ 'type' => 'integer' ],
+											'recommended' => [ 'type' => 'integer' ],
+											'change'      => [ 'type' => 'boolean' ],
+											'reason'      => [ 'type' => 'string' ],
+										],
+									],
+								],
+								'ini'   => [ 'type' => 'string' ],
+								'note'  => [ 'type' => 'string' ],
+							],
+						],
 					],
 				],
 				'permission_callback' => static fn(): bool => current_user_can( 'manage_options' ),

@@ -118,7 +118,7 @@ object (`additionalProperties: false`).
 
 | Ability | Input | Doet |
 |---|---|---|
-| `opcache-get-status` | — | `{ state, message, sapi, opcache, load, checks }`: `state` is `ok`, `extension_missing`, `disabled` of `unavailable`; `opcache` en `checks` zijn alleen gevuld bij `ok`; `opcache.settings` bevat de ingestelde directives (`memory_consumption` bytes, `interned_strings_buffer` MB, `max_accelerated_files`, `max_wasted_percentage` fractie, `validate_timestamps`, `revalidate_freq`). Zie `docs/modules/opcache.md` |
+| `opcache-get-status` | — | `{ state, message, sapi, opcache, load, checks, advice }`: `state` is `ok`, `extension_missing`, `disabled` of `unavailable`; `opcache` en `checks` zijn alleen gevuld bij `ok`; `opcache.settings` bevat de ingestelde directives (`memory_consumption` bytes, `interned_strings_buffer` MB, `max_accelerated_files`, `max_wasted_percentage` fractie, `validate_timestamps`, `revalidate_freq`); `advice` is bij `ok` `{ items: [ { setting, current, recommended, change, reason } ], ini, note }` (aanbevolen waarden voor `memory_consumption`, `interned_strings_buffer` in MB, `max_accelerated_files`, `revalidate_freq`; `ini` bevat alleen de gewijzigde `opcache.*=`-regels) en anders `null`. Zie `docs/modules/opcache.md` |
 
 Via WP-CLI (`sapi` = `cli`) meet de ability de CLI-OPcache, die vaak uit staat (`opcache.enable_cli = 0`): `state` is dan `disabled`.
 

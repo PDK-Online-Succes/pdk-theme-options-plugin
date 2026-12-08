@@ -39,6 +39,17 @@ Anders Goed. Een noemer ≤ 0, of een ontbrekend interned-strings-blok (`opcache
 
 **Hit rate vlak na een herstart.** De drempel geldt letterlijk: een hit rate onder 95% is Let op, ook bij weinig verkeer na een herstart van PHP-FPM of een reset. Dat is geen fout; kijk later nog eens.
 
+## Advies
+
+Onder de tabel staat een sectie **Advies** (alleen bij `state` = `ok`): welke waarden `opcache.memory_consumption`, `opcache.interned_strings_buffer`, `opcache.max_accelerated_files` en `opcache.revalidate_freq` zouden moeten krijgen, met per regel de reden en een kopieerbaar `php.ini`-blok met alleen de gewijzigde regels. Het advies is nooit lager dan de huidige waarde. Zonder wijzigingen staat er "De huidige instellingen zijn goed; geen wijziging nodig."
+
+- **Interned strings (MB):** is ≥ 90% van de buffer in gebruik, dan `min( 64, max( 16, 2 × huidig ) )`.
+- **Geheugen (MB):** gebruikt + verspild + extra interned strings mag hooguit 60% van de cache zijn; kleinste stap uit 128, 192, 256, 384, 512, 768, 1024. Bij een volle cache of oom-restarts minstens 2× huidig. Past het niet binnen 1024 MB, dan 1024 en de reden zegt dat.
+- **Max. scripts:** PHP rondt `max_accelerated_files` op naar het volgende priemgetal (10000 wordt 16229, 60000 wordt 65407). Kleinste stap uit 10000, 20000, 30000, 60000, 100000 waarvan dat priemgetal minstens 2 × het aantal gecachte keys is.
+- **Revalidate:** staat `validate_timestamps` aan en is `revalidate_freq` lager dan 60, dan 60.
+
+`memory_consumption`, `interned_strings_buffer` en `max_accelerated_files` zijn `PHP_INI_SYSTEM`: alleen via de php.ini editor in Enhance (website → php.ini editor → "Add directive", directive en waarde apart, waarden zonder eenheid) of de `php.ini` van de server, niet in `.user.ini`, en PHP moet daarna herstarten. De tab toont de gewijzigde directives daarom als tabel Directive / Settings, zoals Enhance ze vraagt. `revalidate_freq` is `PHP_INI_ALL` en mag ook in `.user.ini`. Logica: `PDK_OPcache::advise()`.
+
 ## Toestanden
 
 Altijd in deze volgorde; bij elke toestand behalve `ok` toont de tab alleen de melding en de load.
@@ -56,7 +67,7 @@ Onder WP-CLI (`PHP_SAPI` = `cli`) meet de module de OPcache van het CLI-proces, 
 
 ## MCP-ability
 
-`pdk-theme-options/opcache-get-status`, zie `docs/modules/agent-abilities.md`. Uitvoer: `state`, `message`, `sapi`, `opcache` (ruwe bytes, `start_time` als Unix-timestamp, plus een blok `settings` met de ingestelde directives: `memory_consumption` in bytes, `interned_strings_buffer` in MB, `max_accelerated_files`, `max_wasted_percentage` als fractie, `validate_timestamps`, `revalidate_freq`), `load` en `checks`. Zonder de module OPcache-controle, of zonder AI-agent toegang, bestaat de ability niet.
+`pdk-theme-options/opcache-get-status`, zie `docs/modules/agent-abilities.md`. Uitvoer: `state`, `message`, `sapi`, `opcache` (ruwe bytes, `start_time` als Unix-timestamp, plus een blok `settings` met de ingestelde directives: `memory_consumption` in bytes, `interned_strings_buffer` in MB, `max_accelerated_files`, `max_wasted_percentage` als fractie, `validate_timestamps`, `revalidate_freq`), `load`, `checks` en `advice` (`{ items, ini, note }`, `null` bij `state` ≠ `ok`). Zonder de module OPcache-controle, of zonder AI-agent toegang, bestaat de ability niet.
 
 ## Grenzen
 

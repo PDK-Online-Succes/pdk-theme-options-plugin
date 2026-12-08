@@ -14,7 +14,7 @@ Branch: `feature/opcache-check` · Brief: `docs/opcache-brief.md` · Vorige ledg
 
 ## Run counter
 
-9 (limiet 10, verhoogd door gebruiker 2026-12-08): product-analyst brief, doc-reviewer brief, product-analyst rework 1/2, tester Mode A, backend-dev, code-reviewer, tester Mode B (L+T), backend-dev fixronde minors, backend-dev kolommen Ingesteld/Huidig/Oordeel
+10 (limiet 10, bereikt): product-analyst brief, doc-reviewer brief, product-analyst rework 1/2, tester Mode A, backend-dev, code-reviewer, tester Mode B (L+T), backend-dev fixronde minors, backend-dev kolommen Ingesteld/Huidig/Oordeel, backend-dev advies
 
 ## Infrastructure
 
@@ -34,6 +34,8 @@ Branch: `feature/opcache-check` · Brief: `docs/opcache-brief.md` · Vorige ledg
 | U2 | Controle | Nieuwe build deployen naar de testsite (2.6.0 → 2.15.0 in mu-plugins), module aan, tab-cijfers vergelijken met de tijdelijk-PHP-bestand-methode uit het script |
 | U4 | OQ-OC-01 ability-test op testsite | Ja, tijdelijk `agent_abilities` aan + tijdelijk application password; na afloop weer weg |
 | U5 | Tabel | Kolommen Controle / Ingesteld / Huidig / Oordeel; drempels blijven U3 (wasted vast 5%). Budget naar 10. Screenshot voor/nu: alleen ter info |
+| U6 | Advies | Module geeft advies (tab + ability): interned ≥ 90% → ×2 (16–64 MB); memory: (gebruikt + verspild + extra interned) ≤ 60% van stap 128/192/256/384/512/768/1024, cache vol/oom → ≥ ×2; max_accelerated_files: stap 10000/20000/30000/60000/100000 met priem ≥ 2× keys; revalidate_freq < 60 bij validate_timestamps → 60; nooit lager. php.ini-blok met alleen wijzigingen + noot PHP_INI_SYSTEM (geverifieerd: access 4; revalidate_freq/validate_timestamps 7) |
+| U7 | Invoer | Advies moet in de php.ini editor van Enhance ('Add directive', directive en waarde apart). Oxygen op dev.local weer geactiveerd (ja) |
 | U3 | Drempels | Rood: cache_full, oom_restarts > 0, keys ≥ 95% van max. Oranje: wasted ≥ 5%, hit rate < 95%, vrij geheugen < 10%, interned strings ≥ 90%, hash_restarts > 0 |
 
 ## Decisions log
@@ -59,6 +61,8 @@ Branch: `feature/opcache-check` · Brief: `docs/opcache-brief.md` · Vorige ledg
 | 6 | Code review | code-reviewer | DONE | 0 critical/important; 5 minor: (1) extra ini-stringlijst + dode is_scalar-tak opcache:61 → `! $ini()`; (2) non-ok checks JSON [] i.p.v. {} (opcache:52, abilities:143); (3) opcache.md:36 'alle vergelijkingen integer' onjuist; (4) AC-OC-009-test checkt state ok niet, dode $json (test-opcache:490-507); (5) AC-OC-010 in test-opcache.php (al in decisions log) |
 | 7 | Mode B: dev.local (L) + testsite (T, AC-OC-013) | tester | DONE | dev.local tab-off/tab-on/ability-on/ability-null ALL PASS (editor 0 bytes, REST 403; CLI state ok/disabled, nooit unavailable). Testsite 2.15.0, R1/T/R2/A geldig 1e poging (web-SAPI litespeed, start_time 1796130122 = 'Actief sinds 2026-12-01 14:02', 18 driftchecks OK, anoniem 401). Eindstaat: 0 app-passwords, geen oc-*.php, home/wp-login 200. Afwijkingen: agent_abilities stond al AAN op testsite → zo gelaten; Oxygen stond al INACTIEF op dev.local (niet door ons) → vraag gebruiker. Bewijs: tests/live/opcache-results.md |
 | 8 | Fixronde minors 1–4 | backend-dev | DONE (coordinator-geverifieerd) | run.php 15/0; ini-lijst weg, checks {} bij non-ok, schema object, doc-zin, AC-OC-009-test strikt |
+| 10 | Advies (advice in tab + ability) | backend-dev | DONE (coordinator-geverifieerd) | run.php 15/0 (test-opcache 86); testsite live: 128→192, 8→16, 10000 blijft, 2→60; A 200, anoniem 401, token weg, geen oc-*.php |
+| 11 | Enhance-invoer: tabel Directive / Settings i.p.v. pre-blok + note (wens gebruiker) | coordinator (budget op, kleine tekst/markup-wijziging) | DONE | run.php 15/0; testsite live: tabel toont opcache.memory_consumption 192, opcache.interned_strings_buffer 16, opcache.revalidate_freq 60 |
 | 9 | Kolommen Ingesteld/Huidig/Oordeel + `settings` in ability (wens gebruiker) | backend-dev | DONE (coordinator-geverifieerd) | run.php 15/0 (test-opcache 73); dev.local gesynct (diff -r leeg); testsite 2 bestanden + php -l, live-script opnieuw: T http 200, 4 kolommen, interned_strings 'Let op' (8 MB van 8 MB), rest Goed; A 200 state ok; anoniem 401; token vernietigd, 0 app-passwords, geen oc-*.php |
 
 ## Open questions

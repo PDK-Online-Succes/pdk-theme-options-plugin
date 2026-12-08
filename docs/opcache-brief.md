@@ -48,6 +48,7 @@ het formaat is daarom D-OC-08 en §4.
 | D-OC-09 | **Ability.** Geregistreerd als `class_exists( 'PDK_OPcache' )` (zoals `:119`); met `agent_abilities` uit laadt die klasse niet eens (`class-pdk-plugin.php:90-100`). Category `pdk-theme-options`, `show_in_rest`, `mcp.public`, annotaties readonly true / destructive false / idempotent true, permissie `manage_options`, input een leeg object met `additionalProperties: false` en `default: []` (`:153-161`). De execute-callback checkt zelf ook `current_user_can( 'manage_options' )`, omdat een MCP-plugin de `permission_callback` kan vervangen (`docs/modules/agent-abilities.md:83-84`). | U1; review m8 |
 | D-OC-10 | **`sapi` in de uitvoer** (`PHP_SAPI`), zodat een agent ziet of hij via WP-CLI meet. | opdracht (CLI ≠ web-request); R-OC-01 |
 | D-OC-11 | **Hit rate na een herstart:** U3 geldt letterlijk, dus `< 95` is oranje, ook bij weinig verkeer. Staat in het moduledoc. | U3 |
+| D-OC-12 | **Advies (wens gebruiker 2026-12-08).** `PDK_OPcache::advise( array $opcache )`, aangeroepen uit `collect()`, alleen bij `ok`; nooit lager dan de huidige waarde. Vier items in vaste volgorde. (1) `interned_strings_buffer` (MB): `10*used >= 9*buffer` (de oranje check) -> `min( 64, max( 16, 2*huidig ) )`, anders ongewijzigd; extra MB = advies - huidig. (2) `memory_consumption` (MB): need = used + wasted (`wasted_percentage`/100 × consumption) + extra interned MB in bytes; kleinste stap uit [128, 192, 256, 384, 512, 768, 1024] met `10*need <= 6*stap_bytes`; bij `cache_full` of `oom_restarts > 0` minstens 2× huidig; boven 60% van 1024 MB -> 1024 en de reden zegt dat. (3) `max_accelerated_files`: PHP rondt op naar het volgende priemgetal uit [223, 463, 983, 1979, 3907, 7963, 16229, 32531, 65407, 130987, 262237, 524521, 1048793] (10000 -> 16229, 60000 -> 65407); kleinste stap uit [10000, 20000, 30000, 60000, 100000] waarvan het priemgetal ≥ 2 × `num_cached_keys`; voldoet de huidige al, dan blijft die; haalt zelfs 100000 het niet, dan 100000 plus reden. (4) `revalidate_freq`: `validate_timestamps` aan en huidig < 60 -> 60, anders ongewijzigd. De vorm staat in §4. De vaste `note` zegt: waarden zonder eenheid (MB); de eerste drie zijn PHP_INI_SYSTEM (alleen via de php.ini editor in Enhance of de server-php.ini, niet `.user.ini`, herstart nodig), `revalidate_freq` is PHP_INI_ALL (ook `.user.ini`). Tab: onder de tabel een sectie "Advies" (tabel Instelling / Nu / Advies / Waarom, een tabel Directive / Settings met alleen de gewijzigde `opcache.*`-regels, één-op-één in te voeren in de php.ini editor van Enhance via "Add directive" (wens gebruiker 2026-12-08), de note); zonder wijzigingen één regel "De huidige instellingen zijn goed; geen wijziging nodig." | wens gebruiker; `ini_get_all( 'zend opcache' )` access-waarden op de testsite |
 
 ## 2. Bestanden
 
@@ -106,11 +107,17 @@ Anders `green`.
     }
   },
   "load":   null | [ float, float, float ],
-  "checks": {} | { "<8 check-ID's uit §3>": "green" | "orange" | "red" | "unknown" }
+  "checks": {} | { "<8 check-ID's uit §3>": "green" | "orange" | "red" | "unknown" },
+  "advice": null | {   // D-OC-12; null bij state != ok
+    "items": [ { "setting": "<directive zonder opcache.>", "current": int, "recommended": int, "change": bool, "reason": "<NL>" } ],  // 4 items; MB voor memory_consumption en interned_strings_buffer
+    "ini":   "<alleen de gewijzigde regels, bv. opcache.memory_consumption=192, gescheiden door 
+; leeg bij geen wijziging>",
+    "note":  "<vaste NL-tekst over PHP_INI_SYSTEM vs PHP_INI_ALL>"
+  }
 }
 ```
 
-Bytes ruw, `start_time` als Unix-timestamp. Bij `state ≠ ok`: `opcache` = `null`, `checks` = `{}`.
+Bytes ruw, `start_time` als Unix-timestamp. Bij `state ≠ ok`: `opcache` = `null`, `checks` = `{}`, `advice` = `null`.
 
 **Meldingen** (tab en `message`):
 - `extension_missing` — "De OPcache-extensie is niet geladen op deze server."

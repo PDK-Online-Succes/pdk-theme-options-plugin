@@ -282,7 +282,8 @@ $expect_ok = [
 ];
 safe( 'AC-OC-004 collect() geeft exact de §4-sleutels en fixture-waarden (typen strikt)', static function () use ( $expect_ok ) {
 	$d = PDK_OPcache::collect( fx_src() );
-	return same( $d, $expect_ok ) ? true : json_encode( $d );
+	$e = $expect_ok + [ 'advice' => $d['advice'] ]; // advice: inhoud getest bij D-OC-12.
+		return same( $d, $e ) && is_array( $d['advice'] ) ? true : json_encode( $d );
 } );
 safe( 'AC-OC-004 numerieke strings uit de bron worden gecast naar int/float/bool (één plek)', static function () use ( $expect_ok ) {
 	$raw = fx_status( [
@@ -292,7 +293,8 @@ safe( 'AC-OC-004 numerieke strings uit de bron worden gecast naar int/float/bool
 		'opcache_statistics' => [ 'num_cached_scripts' => '842', 'num_cached_keys' => '1500', 'max_cached_keys' => '16229', 'hits' => '1234567', 'misses' => '4321', 'opcache_hit_rate' => '99.456', 'manual_restarts' => '7', 'start_time' => '1700000000' ],
 	] );
 	$d = PDK_OPcache::collect( fx_src( [], [ 'status' => static fn() => $raw ], [ 'opcache.memory_consumption' => '134217728', 'opcache.interned_strings_buffer' => '8', 'opcache.max_accelerated_files' => '10000', 'opcache.max_wasted_percentage' => '0.05', 'opcache.validate_timestamps' => '1', 'opcache.revalidate_freq' => '2' ] ) );
-	return same( $d, $expect_ok ) ? true : json_encode( $d );
+	$e = $expect_ok + [ 'advice' => $d['advice'] ]; // advice: inhoud getest bij D-OC-12.
+		return same( $d, $e ) && is_array( $d['advice'] ) ? true : json_encode( $d );
 } );
 safe( 'AC-OC-004 de tab toont elk D-OC-08-veld in het juiste formaat', static function () {
 	$html = tab( PDK_OPcache::collect( fx_src() ) );
@@ -576,7 +578,7 @@ safe( 'AC-OC-011 execute callback met manage_options geeft een §4-object (echte
 	$GLOBALS['can_edit'] = true;
 	$r = $e( [] );
 	if ( ! is_array( $r ) ) { return 'geen array'; }
-	return [ 'checks', 'load', 'message', 'opcache', 'sapi', 'state' ] === ( static function ( $a ) { ksort( $a ); return array_keys( $a ); } )( $r )
+	return [ 'advice', 'checks', 'load', 'message', 'opcache', 'sapi', 'state' ] === ( static function ( $a ) { ksort( $a ); return array_keys( $a ); } )( $r )
 		&& 'cli' === $r['sapi'] && in_array( $r['state'], [ 'ok', 'extension_missing', 'disabled', 'unavailable' ], true ) ?: json_encode( $r );
 } );
 safe( 'AC-OC-011 de §4-vorm: precies de sleutels en typen, acht checks met geldige waarden', static function () use ( $CHECK_IDS ) {
@@ -591,7 +593,9 @@ safe( 'AC-OC-011 de §4-vorm: precies de sleutels en typen, acht checks met geld
 		&& is_int( $o['start_time'] ) && is_int( $o['settings']['memory_consumption'] ) && is_int( $o['settings']['interned_strings_buffer'] ) && is_int( $o['settings']['max_accelerated_files'] )
 			&& is_float( $o['settings']['max_wasted_percentage'] ) && is_bool( $o['settings']['validate_timestamps'] ) && is_int( $o['settings']['revalidate_freq'] )
 		&& is_array( $d['load'] ) && 3 === count( $d['load'] ) && array_filter( $d['load'], 'is_float' ) === $d['load'];
-	return $k( $d ) === [ 'checks', 'load', 'message', 'opcache', 'sapi', 'state' ]
+	return $k( $d ) === [ 'advice', 'checks', 'load', 'message', 'opcache', 'sapi', 'state' ]
+			&& $k( $d['advice'] ) === [ 'ini', 'items', 'note' ]
+			&& $k( $d['advice']['items'][0] ) === [ 'change', 'current', 'reason', 'recommended', 'setting' ]
 		&& $k( $o ) === [ 'cache_full', 'hit_rate', 'hits', 'interned_strings', 'memory', 'misses', 'restarts', 'scripts', 'settings', 'start_time' ]
 		&& $k( $o['memory'] ) === [ 'free', 'used', 'wasted_percentage' ]
 			&& $k( $o['settings'] ) === [ 'interned_strings_buffer', 'max_accelerated_files', 'max_wasted_percentage', 'memory_consumption', 'revalidate_freq', 'validate_timestamps' ]
@@ -610,12 +614,104 @@ safe( 'AC-OC-011 elke niet-ok-toestand: opcache null, checks [], message gelijk 
 	];
 	foreach ( $gevallen as $naam => [ $src, $msg ] ) {
 		$d = PDK_OPcache::collect( fx_src( [], $src ) );
-		if ( null !== $d['opcache'] || [] !== (array) $d['checks'] || $msg !== $d['message'] || 'fpm-fcgi' !== $d['sapi'] ) { return "{$naam}: " . json_encode( $d ); }
+		if ( null !== $d['opcache'] || null !== $d['advice'] || [] !== (array) $d['checks'] || $msg !== $d['message'] || 'fpm-fcgi' !== $d['sapi'] ) { return "{$naam}: " . json_encode( $d ); }
 	}
 	$d = PDK_OPcache::collect( fx_src( [], [ 'ini' => static fn( string $k ) => '0' ] ) );
 	if ( 'disabled' !== $d['state'] || null !== $d['opcache'] || [] !== (array) $d['checks'] || false === strpos( (string) $d['message'], 'OPcache staat uit' ) ) { return 'disabled: ' . json_encode( $d ); }
 	$d = PDK_OPcache::collect( fx_src( [], [ 'sapi' => 'cli', 'ini' => static fn( string $k ) => 'opcache.enable_cli' === $k ? '0' : '1' ] ) );
 	return 'disabled' === $d['state'] && null !== $d['message'] && false !== strpos( $d['message'], 'opcache.enable_cli' ) && 'cli' === $d['sapi'] ?: 'disabled (cli): ' . json_encode( $d );
+} );
+
+// ============================================================================
+echo "\nD-OC-12 (H) Advies\n";
+// ============================================================================
+/** Testsite-cijfers (brief D-OC-12). */
+function fx_site( array $over = [], array $cfg = [] ): array {
+	return fx_src( $over + [
+		'memory_usage'           => [ 'used_memory' => 103044664, 'free_memory' => 30053688, 'current_wasted_percentage' => 0.834 ],
+		'interned_strings_usage' => [ 'buffer_size' => 8388608, 'used_memory' => 8388592 ],
+		'opcache_statistics'     => [ 'num_cached_keys' => 2951, 'max_cached_keys' => 16229 ],
+	], [], $cfg );
+}
+function adv( array $src ): array {
+	$a = PDK_OPcache::collect( $src )['advice'];
+	$m = [];
+	foreach ( $a['items'] as $i ) { $m[ $i['setting'] ] = $i; }
+	return [ $m, $a ];
+}
+safe( 'D-OC-12 testsite: memory 128->192, interned 8->16, max_accelerated_files 10000 blijft, revalidate_freq 2->60', static function () {
+	[ $m, $a ] = adv( fx_site() );
+	$got = array_map( static fn( $i ) => [ $i['current'], $i['recommended'], $i['change'] ], $m );
+	$want = [ 'memory_consumption' => [ 128, 192, true ], 'interned_strings_buffer' => [ 8, 16, true ], 'max_accelerated_files' => [ 10000, 10000, false ], 'revalidate_freq' => [ 2, 60, true ] ];
+	if ( $got !== $want ) { return json_encode( $got ); }
+	if ( "opcache.memory_consumption=192\nopcache.interned_strings_buffer=16\nopcache.revalidate_freq=60" !== $a['ini'] ) { return json_encode( $a['ini'] ); }
+	return false !== strpos( $m['interned_strings_buffer']['reason'], '8 van 8 MB gebruikt (≥ 90%)' ) ?: $m['interned_strings_buffer']['reason'];
+} );
+safe( 'D-OC-12 ini-blok bevat alleen gewijzigde regels; note noemt PHP_INI_SYSTEM en .user.ini', static function () {
+	[ , $a ] = adv( fx_site() );
+	if ( false !== strpos( $a['ini'], 'max_accelerated_files' ) ) { return 'ongewijzigde regel in ini'; }
+	return false !== strpos( $a['note'], 'PHP_INI_SYSTEM' ) && false !== strpos( $a['note'], '.user.ini' ) && false !== strpos( $a['note'], 'PHP_INI_ALL' ) ?: $a['note'];
+} );
+safe( 'D-OC-12 cache_full -> geheugen minstens 2x huidig', static function () {
+	[ $m ] = adv( fx_src( [ 'cache_full' => true ] ) );
+	return $m['memory_consumption']['recommended'] >= 256 && $m['memory_consumption']['change'] ?: json_encode( $m['memory_consumption'] );
+} );
+safe( 'D-OC-12 oom_restarts > 0 -> geheugen minstens 2x huidig', static function () {
+	[ $m ] = adv( fx_src( [ 'opcache_statistics' => [ 'oom_restarts' => 2 ] ] ) );
+	return $m['memory_consumption']['recommended'] >= 256 ?: json_encode( $m['memory_consumption'] );
+} );
+safe( 'D-OC-12 keys 9000 bij 10000 -> 20000; keys 2951 bij 10000 blijft', static function () {
+	[ $m ] = adv( fx_src( [ 'opcache_statistics' => [ 'num_cached_keys' => 9000, 'max_cached_keys' => 16229 ] ] ) );
+	return 20000 === $m['max_accelerated_files']['recommended'] && $m['max_accelerated_files']['change'] ?: json_encode( $m['max_accelerated_files'] );
+} );
+safe( 'D-OC-12 keys boven wat 100000 aankan -> 100000 met reden; nooit lager dan huidig', static function () {
+	[ $m ] = adv( fx_src( [ 'opcache_statistics' => [ 'num_cached_keys' => 50000, 'max_cached_keys' => 65407 ] ] ) );
+	if ( 100000 !== $m['max_accelerated_files']['recommended'] || false === strpos( $m['max_accelerated_files']['reason'], '100000' ) ) { return json_encode( $m['max_accelerated_files'] ); }
+	[ $m ] = adv( fx_src( [ 'opcache_statistics' => [ 'num_cached_keys' => 70000 ] ], [], [ 'opcache.max_accelerated_files' => 200000 ] ) );
+	return 200000 === $m['max_accelerated_files']['recommended'] ?: json_encode( $m['max_accelerated_files'] );
+} );
+safe( 'D-OC-12 revalidate_freq: 60 of validate_timestamps uit blijft, 59 -> 60', static function () {
+	[ $a ] = adv( fx_src( [], [], [ 'opcache.revalidate_freq' => 60 ] ) );
+	[ $b ] = adv( fx_src( [], [], [ 'opcache.revalidate_freq' => 2, 'opcache.validate_timestamps' => false ] ) );
+	[ $c ] = adv( fx_src( [], [], [ 'opcache.revalidate_freq' => 59 ] ) );
+	return ! $a['revalidate_freq']['change'] && ! $b['revalidate_freq']['change'] && 60 === $c['revalidate_freq']['recommended'] ?: 'revalidate';
+} );
+safe( 'D-OC-12 60%-grens: need = 60% van 128 MB blijft 128, een byte meer geeft 192', static function () {
+	$cons = 134217728;
+	$lim  = intdiv( 6 * $cons, 10 ); // 80530636 (afgerond naar beneden: 10*need <= 6*cons)
+	$mk   = static fn( int $used ) => fx_src( [ 'memory_usage' => [ 'used_memory' => $used, 'current_wasted_percentage' => 0.0 ] ] );
+	[ $a ] = adv( $mk( $lim ) );
+	[ $b ] = adv( $mk( $lim + 1 ) );
+	return 128 === $a['memory_consumption']['recommended'] && 192 === $b['memory_consumption']['recommended'] ?: $a['memory_consumption']['recommended'] . '/' . $b['memory_consumption']['recommended'];
+} );
+safe( 'D-OC-12 meer dan 60% van 1024 MB -> 1024 met reden', static function () {
+	[ $m ] = adv( fx_src( [ 'memory_usage' => [ 'used_memory' => 900 * 1048576, 'current_wasted_percentage' => 0.0 ] ], [], [ 'opcache.memory_consumption' => 1073741824 ] ) );
+	return 1024 === $m['memory_consumption']['recommended'] && false !== strpos( $m['memory_consumption']['reason'], '1024 MB is het hoogste advies' ) ?: json_encode( $m['memory_consumption'] );
+} );
+safe( 'D-OC-12 nooit lager dan huidig: 512 MB met weinig gebruik blijft 512', static function () {
+	[ $m ] = adv( fx_src( [], [], [ 'opcache.memory_consumption' => 536870912, 'opcache.interned_strings_buffer' => 128 ] ) );
+	return 512 === $m['memory_consumption']['recommended'] && 128 === $m['interned_strings_buffer']['recommended'] && ! $m['memory_consumption']['change'] ?: json_encode( $m );
+} );
+safe( 'D-OC-12 gezonde fixture: geen wijzigingen, lege ini, tab zegt dat het goed is', static function () {
+	$src = fx_src( [], [], [ 'opcache.revalidate_freq' => 60 ] );
+	[ $m, $a ] = adv( $src );
+	foreach ( $m as $i ) { if ( $i['change'] ) { return 'wijziging: ' . $i['setting']; } }
+	$html = tab( PDK_OPcache::collect( $src ) );
+	return '' === $a['ini'] && false !== strpos( $html, 'De huidige instellingen zijn goed; geen wijziging nodig.' ) && false === strpos( $html, 'pdk-opcache-ini' ) ?: 'tab/ini';
+} );
+safe( 'D-OC-12 tab toont de sectie Advies met tabel, Enhance-tabel (Directive/Settings) met alleen gewijzigde regels en de note', static function () {
+	$html = tab( PDK_OPcache::collect( fx_site() ) );
+	$cell = static fn( string $k, string $v ): string => '<tr><td><code style="user-select:all;">' . $k . '</code></td><td><code style="user-select:all;">' . $v . '</code></td></tr>';
+	foreach ( [ '<h3 class="pdk-opcache-advice">Advies</h3>', '<th>Instelling</th><th>Nu</th><th>Advies</th><th>Waarom</th>', 'Enhance', '<th>Directive</th><th>Settings</th>',
+		$cell( 'opcache.memory_consumption', '192' ), $cell( 'opcache.interned_strings_buffer', '16' ), $cell( 'opcache.revalidate_freq', '60' ), 'PHP_INI_SYSTEM' ] as $s ) {
+		if ( false === strpos( $html, $s ) ) { return "ontbreekt: {$s}"; }
+	}
+	if ( false !== strpos( $html, 'opcache.max_accelerated_files</code>' ) ) { return 'ongewijzigde directive in Enhance-tabel'; }
+	return 4 === substr_count( $html, 'data-advice=' ) && 3 === substr_count( $html, 'font-weight:600' ) ?: 'rijen';
+} );
+safe( 'D-OC-12 niet-ok: advice null en geen Advies in de tab', static function () {
+	$d = PDK_OPcache::collect( fx_src( [], [ 'extension_loaded' => false ] ) );
+	return null === $d['advice'] && false === strpos( tab( $d ), 'Advies' ) ?: 'advice bij niet-ok';
 } );
 
 echo "\n";

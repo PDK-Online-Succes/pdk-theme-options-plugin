@@ -50,6 +50,7 @@ class PDK_OPcache {
 			'opcache' => null,
 			'load'    => $load,
 			'checks'  => new stdClass(), // JSON {} (brief §4).
+			'advice'  => null,
 		];
 
 		if ( ! $ext ) {
@@ -138,6 +139,106 @@ class PDK_OPcache {
 			'opcache' => $o,
 			'load'    => $load,
 			'checks'  => $checks,
+			'advice'  => self::advise( $o ),
+		];
+	}
+
+	/**
+	 * Advies voor de OPcache-instellingen (brief D-OC-12). Alleen voor state ok; nooit lager dan de huidige waarde.
+	 * Geeft [ 'items' => [ setting, current, recommended, change, reason ]..., 'ini' => string, 'note' => string ].
+	 */
+	public static function advise( array $o ): array {
+		$mb       = 1048576;
+		$st       = $o['settings'];
+		$cur_mem  = intdiv( $st['memory_consumption'], $mb );
+		$cur_int  = $st['interned_strings_buffer'];
+		$int      = $o['interned_strings'];
+		$keys     = $o['scripts']['num_cached_keys'];
+		$items    = [];
+		$add      = static function ( string $setting, int $cur, int $rec, string $reason ) use ( &$items ): void {
+			$items[] = [ 'setting' => $setting, 'current' => $cur, 'recommended' => $rec, 'change' => $rec !== $cur, 'reason' => $reason ];
+		};
+		$fmt      = static fn( int $bytes ): string => (string) round( $bytes / 1048576, 1 );
+
+		// Interned strings (MB).
+		$rec_int = $cur_int;
+		if ( $int && $int['buffer_size'] > 0 ) {
+			$hot = 10 * $int['used'] >= 9 * $int['buffer_size'];
+			if ( $hot ) {
+				$rec_int = max( $cur_int, min( 64, max( 16, 2 * $cur_int ) ) );
+			}
+			$reason_int = sprintf( '%s van %s MB gebruikt (%s 90%%)', $fmt( $int['used'] ), $fmt( $int['buffer_size'] ), $hot ? '≥' : '<' );
+		} else {
+			$reason_int = 'Geen interned-strings-gegevens beschikbaar.';
+		}
+
+		// Geheugen (MB): gebruikt + verspild + extra interned strings mag hooguit 60% van de cache zijn.
+		$need = $o['memory']['used'] + (int) ceil( $o['memory']['wasted_percentage'] / 100 * $st['memory_consumption'] ) + ( $rec_int - $cur_int ) * $mb;
+		$rec_mem = 1024;
+		$capped  = true;
+		foreach ( [ 128, 192, 256, 384, 512, 768, 1024 ] as $step ) {
+			if ( 10 * $need <= 6 * $step * $mb ) {
+				$rec_mem = $step;
+				$capped  = false;
+				break;
+			}
+		}
+		$reason_mem = sprintf( 'Nodig ca. %s MB (gebruikt + verspild + extra interned strings); ', $fmt( $need ) )
+			. ( $capped ? 'dat is meer dan 60% van 1024 MB; 1024 MB is het hoogste advies.' : sprintf( '%d MB houdt dat onder 60%%.', $rec_mem ) );
+		if ( $o['cache_full'] || $o['restarts']['oom'] > 0 ) {
+			$rec_mem     = max( $rec_mem, 2 * $cur_mem );
+			$reason_mem .= ' Cache was vol of herstartte door geheugen: minimaal verdubbeld.';
+		}
+		$rec_mem = max( $rec_mem, $cur_mem );
+
+		// max_accelerated_files: PHP rondt af naar het volgende priemgetal uit deze tabel.
+		$primes = [ 223, 463, 983, 1979, 3907, 7963, 16229, 32531, 65407, 130987, 262237, 524521, 1048793 ];
+		$slots  = static function ( int $n ) use ( $primes ): int {
+			foreach ( $primes as $p ) {
+				if ( $p >= $n ) {
+					return $p;
+				}
+			}
+			return end( $primes );
+		};
+		$cur_files = $st['max_accelerated_files'];
+		$rec_files = $cur_files;
+		if ( $slots( $cur_files ) < 2 * $keys ) {
+			$rec_files = 100000;
+			foreach ( [ 10000, 20000, 30000, 60000, 100000 ] as $step ) {
+				if ( $slots( $step ) >= 2 * $keys ) {
+					$rec_files = $step;
+					break;
+				}
+			}
+			$rec_files = max( $rec_files, $cur_files );
+		}
+		$reason_files = sprintf( '%d keys gecacht; %d slots beschikbaar, ruim 2× nodig (%d).', $keys, $slots( $rec_files ), 2 * $keys );
+		if ( $slots( $rec_files ) < 2 * $keys ) {
+			$reason_files = sprintf( '%d keys gecacht; zelfs 100000 geeft maar %d slots (2× nodig: %d).', $keys, $slots( $rec_files ), 2 * $keys );
+		}
+
+		// revalidate_freq (s).
+		$cur_freq = $st['revalidate_freq'];
+		$rec_freq = $st['validate_timestamps'] && $cur_freq < 60 ? 60 : $cur_freq;
+		$reason_freq = $st['validate_timestamps']
+			? ( $rec_freq !== $cur_freq ? sprintf( 'Timestamps worden elke %d s gecontroleerd; 60 s scheelt veel stat-calls.', $cur_freq ) : sprintf( 'Controle elke %d s is ruim genoeg.', $cur_freq ) )
+			: 'validate_timestamps staat uit; revalidate_freq doet niets.';
+
+		$add( 'memory_consumption', $cur_mem, $rec_mem, $reason_mem );
+		$add( 'interned_strings_buffer', $cur_int, $rec_int, $reason_int );
+		$add( 'max_accelerated_files', $cur_files, $rec_files, $reason_files );
+		$add( 'revalidate_freq', $cur_freq, $rec_freq, $reason_freq );
+
+		$ini = implode( "\n", array_map(
+			static fn( array $i ): string => 'opcache.' . $i['setting'] . '=' . $i['recommended'],
+			array_values( array_filter( $items, static fn( array $i ): bool => $i['change'] ) )
+		) );
+
+		return [
+			'items' => $items,
+			'ini'   => $ini,
+			'note'  => __( 'Waarden zonder eenheid invoeren (geheugen in MB). memory_consumption, interned_strings_buffer en max_accelerated_files zijn PHP_INI_SYSTEM: alleen via de php.ini editor in Enhance (of de php.ini van de server), niet in .user.ini; PHP moet daarna herstarten. revalidate_freq is PHP_INI_ALL en mag ook in .user.ini. Controleer na het opslaan deze tab: de nieuwe waarden moeten onder "Ingesteld" staan.', 'pdk-theme-options' ),
 		];
 	}
 
@@ -199,6 +300,36 @@ class PDK_OPcache {
 					. '<td><strong style="color:' . esc_attr( $color ) . ';">' . esc_html( $text ) . '</strong></td></tr>';
 			}
 			echo '</tbody></table>';
+
+			$adv = $d['advice'] ?? self::advise( $o );
+			echo '<h3 class="pdk-opcache-advice">' . esc_html( __( 'Advies', 'pdk-theme-options' ) ) . '</h3>';
+			if ( '' === $adv['ini'] ) {
+				echo '<p>' . esc_html( __( 'De huidige instellingen zijn goed; geen wijziging nodig.', 'pdk-theme-options' ) ) . '</p>';
+			} else {
+				$unit = [ 'memory_consumption' => ' MB', 'interned_strings_buffer' => ' MB', 'revalidate_freq' => ' s' ];
+				echo '<table class="widefat striped" style="max-width:900px;"><thead><tr><th>' . esc_html( __( 'Instelling', 'pdk-theme-options' ) )
+					. '</th><th>' . esc_html( __( 'Nu', 'pdk-theme-options' ) ) . '</th><th>' . esc_html( __( 'Advies', 'pdk-theme-options' ) )
+					. '</th><th>' . esc_html( __( 'Waarom', 'pdk-theme-options' ) ) . '</th></tr></thead><tbody>';
+				foreach ( $adv['items'] as $i ) {
+					$u  = $unit[ $i['setting'] ] ?? '';
+					$tr = $i['change'] ? ' style="font-weight:600;"' : '';
+					echo '<tr data-advice="' . esc_attr( $i['setting'] ) . '"' . $tr . '><td>' . esc_html( $i['setting'] ) . '</td><td>' . esc_html( $i['current'] . $u )
+						. '</td><td>' . esc_html( $i['recommended'] . $u ) . '</td><td>' . esc_html( $i['reason'] ) . '</td></tr>';
+				}
+				echo '</tbody></table>';
+				// Enhance: php.ini editor → Add directive vraagt directive en waarde apart.
+				echo '<p>' . esc_html( __( 'Invoeren in Enhance: php.ini editor van de website, per regel "Add directive":', 'pdk-theme-options' ) ) . '</p>';
+				echo '<table class="widefat striped pdk-opcache-ini" style="max-width:520px;"><thead><tr><th>' . esc_html( __( 'Directive', 'pdk-theme-options' ) )
+					. '</th><th>' . esc_html( __( 'Settings', 'pdk-theme-options' ) ) . '</th></tr></thead><tbody>';
+				foreach ( $adv['items'] as $i ) {
+					if ( $i['change'] ) {
+						echo '<tr><td><code style="user-select:all;">' . esc_html( 'opcache.' . $i['setting'] ) . '</code></td><td><code style="user-select:all;">'
+							. esc_html( (string) $i['recommended'] ) . '</code></td></tr>';
+					}
+				}
+				echo '</tbody></table>';
+				echo '<p class="description">' . esc_html( $adv['note'] ) . '</p>';
+			}
 		}
 
 		echo '<p>' . esc_html( __( 'Load (1 / 5 / 15 min):', 'pdk-theme-options' ) ) . ' ' . esc_html( $load ) . '</p>';
