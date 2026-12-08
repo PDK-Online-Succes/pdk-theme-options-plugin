@@ -75,3 +75,10 @@ Branch: `feature/opcache-check` · Brief: `docs/opcache-brief.md` · Vorige ledg
 
 - Phase 2, slice 1 (enige slice). Local stack: N/A.
 - Phase 5. Gecommit (0deb0eb, incl. .gitignore), PR #12 geopend. Next: daarna gebruiker review → merge + tag v2.15.0 + release (niet pre-release). Open: Oxygen stond inactief op dev.local (vraag gebruiker).
+
+## Release (2026-12-08)
+
+- PR #12 merged (merge commit e7f7475), tag v2.15.0 pushed, GitHub release v2.15.0 published: not a pre-release, not a draft, `releases/latest` = v2.15.0. Release notes = the CHANGELOG 2.15.0 section.
+- Customers get the update through the installer's `zipball_url`. pdk-mu-installer was unchanged, so no zip re-upload is needed.
+- Test site woocommerce.pdk-test.nl already runs the same 2.15.0 code; the 2.6.0 backup stays in `~/pdk-theme-options-2.6.0-backup`.
+- Branch `feature/opcache-check` deleted locally and on GitHub.
