@@ -8,7 +8,7 @@
  *
  * AC-015 draait pdk-theme-options/uninstall.php echt, per scenario in een kindproces, tegen stubs
  * voor $wpdb, get_option, get_sites en WordPress-functies (harness wordt tijdelijk weggeschreven; scenario via env PDK_T_SCEN).
- * Release-checks (AC-017) zijn bewust gebonden aan 2.14.0: dat is de release van deze module (D5).
+ * Release-checks (AC-017) zijn versie-onafhankelijk: minstens 2.14.0, en de 2.14.0-sectie van de CHANGELOG blijft staan.
  */
 
 if ( PHP_SAPI !== 'cli' ) {
@@ -192,13 +192,16 @@ check( 'AC-037 de guard keert terug (return) zonder preventDefault ervoor', fals
 // ============================================================================
 echo "\nAC-017 Release\n";
 // ============================================================================
-$main = file( $pdk . '/pdk-theme-options-plugin.php' );
-check( 'AC-017 Version: 2.14.0 op regel 6', 1 === preg_match( '/^\s*\*\s*Version:\s*2\.14\.0\s*$/', $main[5] ?? '' ), trim( $main[5] ?? '' ) );
-check( "AC-017 define PDK_PLUGIN_VERSION '2.14.0' op regel 24", 1 === preg_match( "/define\(\s*'PDK_PLUGIN_VERSION'\s*,\s*'2\.14\.0'\s*\)/", $main[23] ?? '' ), trim( $main[23] ?? '' ) );
+$main = (string) file_get_contents( $pdk . '/pdk-theme-options-plugin.php' );
+// Versie-onafhankelijk (elke latere release bumpt hem): header == define en minstens 2.14.0; de 2.14.0-kop blijft ergens in de CHANGELOG staan.
+$hv = preg_match( '/^\s*\*\s*Version:\s*(\d+\.\d+\.\d+)\s*$/m', $main, $hm ) ? $hm[1] : '';
+$dv = preg_match( "/define\(\s*'PDK_PLUGIN_VERSION'\s*,\s*'(\d+\.\d+\.\d+)'\s*\)/", $main, $dm ) ? $dm[1] : '';
+check( 'AC-017 header Version: is een geldige semver', '' !== $hv, $hv );
+check( "AC-017 define PDK_PLUGIN_VERSION is een geldige semver en gelijk aan de header", '' !== $dv && $dv === $hv, "header={$hv} define={$dv}" );
+check( 'AC-017 versie is minstens 2.14.0', '' !== $hv && version_compare( $hv, '2.14.0', '>=' ), $hv );
 $cl = (string) file_get_contents( $root . '/CHANGELOG.md' );
-preg_match( '/^## \[.*$/m', $cl, $first );
-check( 'AC-017 eerste versiekop is "## [2.14.0] — 2026-11-13"', '## [2.14.0] — 2026-11-13' === trim( $first[0] ?? '' ), $first[0] ?? '' );
-preg_match( '/^## \[2\.14\.0\].*?\R(.*?)(?=^## \[|\z)/ms', $cl, $m );
+$ok = 1 === preg_match( '/^## \[2\.14\.0\] — \d{4}-\d{2}-\d{2}\s*$(.*?)(?=^## \[|\z)/ms', $cl, $m );
+check( 'AC-017 CHANGELOG heeft de kop "## [2.14.0] — jjjj-mm-dd"', $ok );
 $sec = $m[1] ?? '';
 check( 'AC-017 CHANGELOG 2.14.0 heeft inhoud', strlen( $sec ) > 500 );
 $need = [
@@ -467,9 +470,9 @@ foreach ( [ 'pdk_seo_not_found', 'pdk_seo_not_scannable', 'pdk_seo_builder_conte
 check( 'AC-036 agent-abilities.md noemt pdk_seo_scan_running en ability_invalid_permissions', false !== strpos( $aa, 'pdk_seo_scan_running' ) && false !== strpos( $aa, 'ability_invalid_permissions' ) );
 check( 'AC-036 seo-health-check.md noemt D28 en de revisie vóór het schrijven', 1 === preg_match( '/D28/', $sd ) && 1 === preg_match( '/revisie/i', $sd ) );
 $cl = (string) file_get_contents( $root . '/CHANGELOG.md' );
-preg_match( '/^## \[[^\]]+\].*?(?=^## \[)/ms', $cl, $first );
-$sec = $first[0] ?? '';
-check( 'AC-036 CHANGELOG (eerste kop) noemt de SEO-abilities (alle 12 namen)', '' !== $sec && [] === array_filter( $names, static fn( $n ) => false === strpos( $sec, '`' . $n . '`' ) ) );
+preg_match( '/^## \[2\.14\.0\].*?\R(.*?)(?=^## \[|\z)/ms', $cl, $first );
+$sec = $first[1] ?? '';
+check( 'AC-036 CHANGELOG (2.14.0-sectie) noemt de SEO-abilities (alle 12 namen)', '' !== $sec && [] === array_filter( $names, static fn( $n ) => false === strpos( $sec, '`' . $n . '`' ) ) );
 check( 'AC-036 CHANGELOG noemt de slash-fix (update_alt_in_content, wp_slash, backslashes)', false !== strpos( $sec, 'update_alt_in_content' ) && false !== strpos( $sec, 'wp_slash' ) && false !== stripos( $sec, 'backslash' ) );
 $st = (string) file_get_contents( $pdk . '/includes/class-pdk-settings.php' );
 $d = [ 1 => null ];

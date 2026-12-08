@@ -109,6 +109,19 @@ Fouten krijgen een HTTP-status voor de REST-route: 404 `pdk_seo_not_found`; 403 
 Schrijf-abilities geven `{ saved, post_id, score, issues:[ id, issue_type, details ] }` (na de rescan), met
 `content_skipped` bij alt-tekst op een builderpagina. De schrijf-abilities zijn `destructive`, niet `idempotent`.
 
+## OPcache-ability
+
+Alleen beschikbaar als de modules OPcache-controle en AI-agent toegang aan staan (zonder de module OPcache-controle
+laadt de klasse niet eens). Rechten: `manage_options`, in de `permission_callback` én in de callback zelf (een
+MCP-plugin kan de `permission_callback` vervangen). Annotaties: readonly, niet destructive, idempotent. Input: een leeg
+object (`additionalProperties: false`).
+
+| Ability | Input | Doet |
+|---|---|---|
+| `opcache-get-status` | — | `{ state, message, sapi, opcache, load, checks }`: `state` is `ok`, `extension_missing`, `disabled` of `unavailable`; `opcache` en `checks` zijn alleen gevuld bij `ok`; `opcache.settings` bevat de ingestelde directives (`memory_consumption` bytes, `interned_strings_buffer` MB, `max_accelerated_files`, `max_wasted_percentage` fractie, `validate_timestamps`, `revalidate_freq`). Zie `docs/modules/opcache.md` |
+
+Via WP-CLI (`sapi` = `cli`) meet de ability de CLI-OPcache, die vaak uit staat (`opcache.enable_cli = 0`): `state` is dan `disabled`.
+
 ## Voor themaontwikkelaars
 
 - `pdk_register_frontend_output( $name, $render, $markup )` — wat je hiermee registreert, verschijnt automatisch in `get-site-info` onder `frontend_output`, inclusief live gerenderde HTML (`includes/helpers.php:158-168`, `modules/agent-abilities/class-pdk-agent-abilities.php:244-262`).

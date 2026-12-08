@@ -36,6 +36,7 @@ class PDK_Admin {
 		'oxygen_elements'  => 'Element Studio',
 		'css_framework'    => 'CSS Framework',
 		'seo_health_check' => 'SEO Health',
+		'opcache'          => 'OPcache-controle',
 	];
 
 	/** Tabs met een code-editor → het bestand in de storage-map. */
@@ -736,7 +737,7 @@ class PDK_Admin {
 		}
 
 		// Tabs met eigen forms (geen wrapper-form nodig — anders geneste forms).
-		$standalone_tabs = [ 'language_checker', 'custom_fonts', 'libraries', 'imgx', 'image_sizes', 'oxygen_elements', 'seo_health_check' ];
+		$standalone_tabs = [ 'language_checker', 'custom_fonts', 'libraries', 'imgx', 'image_sizes', 'oxygen_elements', 'seo_health_check', 'opcache' ];
 		$use_form        = ! in_array( $tab, $standalone_tabs, true );
 		?>
 		<div class="wrap pdk-wrap">
@@ -811,6 +812,7 @@ class PDK_Admin {
 			'oxygen_elements'  => __( 'Element Studio', 'pdk-theme-options' ),
 			'css_framework'    => __( 'CSS Framework', 'pdk-theme-options' ),
 			'seo_health_check' => __( 'SEO Health', 'pdk-theme-options' ),
+			'opcache'          => __( 'OPcache-controle', 'pdk-theme-options' ),
 		];
 
 		foreach ( $module_tab_labels as $module => $label ) {
@@ -895,6 +897,11 @@ class PDK_Admin {
 			case 'seo_health_check':
 				if ( class_exists( 'PDK_SEO_Health_Check' ) ) {
 					PDK_SEO_Health_Check::render_inline();
+				}
+				break;
+			case 'opcache':
+				if ( class_exists( 'PDK_OPcache' ) ) {
+					PDK_OPcache::render_inline();
 				}
 				break;
 		}

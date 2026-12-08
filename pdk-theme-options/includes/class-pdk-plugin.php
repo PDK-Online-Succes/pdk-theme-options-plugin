@@ -31,6 +31,7 @@ class PDK_Plugin {
 		'oxygen_elements'  => [ 'file' => 'modules/oxygen-elements/class-pdk-oxygen-elements.php',   'class' => 'PDK_Oxygen_Elements' ],
 		'css_framework'    => [ 'file' => 'modules/css-framework/class-pdk-css-framework.php',       'class' => 'PDK_CSS_Framework' ],
 		'seo_health_check' => [ 'file' => 'modules/seo-health-check/class-pdk-seo-health-check.php', 'class' => 'PDK_SEO_Health_Check' ],
+		'opcache'          => [ 'file' => 'modules/opcache/class-pdk-opcache.php',                   'class' => 'PDK_OPcache' ],
 	];
 
 	private function __construct() {

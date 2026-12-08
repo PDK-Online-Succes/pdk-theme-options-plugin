@@ -125,10 +125,61 @@ class PDK_Agent_Abilities {
 			$this->register_oxygen_abilities();
 		}
 
+		// OPcache-controle: alleen als die module draait.
+		if ( class_exists( 'PDK_OPcache' ) ) {
+			wp_register_ability( self::CATEGORY . '/opcache-get-status', [
+				'label'               => __( 'OPcache-status', 'pdk-theme-options' ),
+				'description'         => __( 'Geeft de live OPcache-status van de PHP-omgeving die deze request afhandelt: geheugen, interned strings, scripts, hit rate, restarts, load en een oordeel (green, orange, red, unknown) per check. Alleen lezen. Let op: via WP-CLI (sapi = cli) meet dit de CLI-OPcache, die vaak uit staat (state disabled).', 'pdk-theme-options' ),
+				'category'            => self::CATEGORY,
+				'input_schema'        => [ 'type' => 'object', 'additionalProperties' => false, 'default' => [] ],
+				'output_schema'       => [
+					'type'       => 'object',
+					'properties' => [
+						'state'   => [ 'type' => 'string', 'enum' => [ 'ok', 'extension_missing', 'disabled', 'unavailable' ] ],
+						'message' => [ 'type' => [ 'string', 'null' ] ],
+						'sapi'    => [ 'type' => 'string' ],
+						'opcache' => [
+								'type'       => [ 'object', 'null' ],
+								'properties' => [
+									'settings' => [
+										'type'       => 'object',
+										'properties' => [
+											'memory_consumption'      => [ 'type' => 'integer' ],
+											'interned_strings_buffer' => [ 'type' => 'integer' ],
+											'max_accelerated_files'   => [ 'type' => 'integer' ],
+											'max_wasted_percentage'   => [ 'type' => 'number' ],
+											'validate_timestamps'     => [ 'type' => 'boolean' ],
+											'revalidate_freq'         => [ 'type' => 'integer' ],
+										],
+									],
+								],
+							],
+						'load'    => [ 'type' => [ 'array', 'null' ], 'items' => [ 'type' => 'number' ] ],
+						'checks'  => [ 'type' => 'object' ],
+					],
+				],
+				'permission_callback' => static fn(): bool => current_user_can( 'manage_options' ),
+				'execute_callback'    => [ $this, 'opcache_get_status' ],
+				'meta'                => [
+					'show_in_rest' => true,
+					'mcp'          => [ 'public' => true ],
+					'annotations'  => [ 'readonly' => true, 'destructive' => false, 'idempotent' => true ],
+				],
+			] );
+		}
+
 		// SEO Health Check: alleen als de module zelf draait (niet als de losse plugin het doet).
 		if ( class_exists( 'PDK_SEO_Health_Check' ) && PDK_SEO_Health_Check::is_active() ) {
 			$this->register_seo_health_abilities();
 		}
+	}
+
+	/** OPcache-status; de eigen rechtencheck staat hier ook, omdat een MCP-plugin de permission_callback kan vervangen. */
+	public function opcache_get_status( $input = null ) {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return new WP_Error( 'pdk_forbidden', __( 'Je hebt geen rechten om de OPcache-status te bekijken.', 'pdk-theme-options' ) );
+		}
+		return PDK_OPcache::collect();
 	}
 
 	/**

@@ -1,94 +1,73 @@
-# Progress — SEO Health Check als module
+# Progress — OPcache-controle als module
 
-**Goal**: De losse plugin `seo-health-check` (v0.10.1, `../seo-health-check`) opnemen als PDK-module, volgens het IMGX-precedent.
+**Goal**: Nieuwe PDK-module die de live OPcache-status van de site toont (cijfers uit `reference/opcache-check.sh`) met een oordeel per metriek, plus een alleen-lezen MCP-ability. Release als 2.15.0 (minor).
 
-Branch: `feature/seo-health-check` · Brief: `docs/seo-health-check-brief.md` · Vorige ledger (CSS Framework, uitgebracht in 2.13.0): zie de git-geschiedenis van dit bestand.
+Branch: `feature/opcache-check` · Brief: `docs/opcache-brief.md` · Vorige ledger (SEO Health Check, uitgebracht in 2.14.0): zie de git-geschiedenis van dit bestand.
 
 ## Profile
 
-- **Standard**, triage score 4. Files >10: 2, novel pattern: 0 (precedent `modules/imgx/`), ambiguous: 1, irreversible: 1 (eigen DB-tabellen, uninstall), parallel: 0.
-- `Skipped: architect` — IMGX-patroon (wrapper + ongewijzigde code in `includes/`) volstaat.
-- `Skipped: ui-ux-designer` — bestaande SEOHC-schermen verhuizen naar sub-tabs in bestaande PDK-adminstijl.
+- **Standard**, triage score 3. Files >10: 1 (~7), novel pattern: 0 (precedent: modules + admin-tab + agent-abilities), ambiguous: 1, irreversible: 0 (alleen lezen; deploy naar testsite), parallel: 0.
+- `Skipped: architect` — bestaand modulepatroon.
+- `Skipped: ui-ux-designer` — één tab in bestaande PDK-adminstijl.
 - `Skipped: adversarial debate` — Standard draait nul debatcycli.
-- Tester: na implementatie (één pass: zelftest + live).
+- Tester: collapsed A+B (bestaande harness `php tests/run.php`).
 
 ## Run counter
 
-15 (limiet 15 — verhoogd door gebruiker 2026-11-13, +1 voor minors): product-analyst brief, product-analyst patch U6–U8 + slice 2 MCP, doc-reviewer (2 blockers, 13 major, 16 minor), product-analyst rework 1/2, backend-dev slice 1, tester slice 1, backend-dev fixronde 1, code-reviewer slice 1, backend-dev slice 2, tester slice 2 (afgebroken), tester hervat (afgebroken), tester slice 2 poging 3 (opus), backend-dev fixronde slice 2, code-reviewer slice 2 + cross-cutting, backend-dev minors
+9 (limiet 10, verhoogd door gebruiker 2026-12-08): product-analyst brief, doc-reviewer brief, product-analyst rework 1/2, tester Mode A, backend-dev, code-reviewer, tester Mode B (L+T), backend-dev fixronde minors, backend-dev kolommen Ingesteld/Huidig/Oordeel
 
 ## Infrastructure
 
-`Local stack: N/A — WordPress-plugin zonder externe runtime-afhankelijkheden. Zelftests via php tests/run.php; live op dev.local (plugin als kopie in mu-plugins, Oxygen blijft actief).`
+`Local stack: N/A — WordPress-plugin zonder externe runtime-afhankelijkheden. Zelftests via php tests/run.php; live op dev.local en op de testsite woocommerce.pdk-test.nl (ssh -p 22 woocomme1@51.91.153.41).`
 
 ## Input inventory
 
-- Bron: `../seo-health-check/` (36 bestanden, README.md, readme.txt, languages/seo-health-check-nl_NL.po/.mo).
-- Precedent: `pdk-theme-options/modules/imgx/class-pdk-imgx.php`, `docs/modules/imgx.md`.
+- Spec: `reference/opcache-check.sh` (gitignored, brondata).
+- Precedent: `pdk-theme-options/modules/*`, `pdk-theme-options/includes/class-pdk-admin.php`, `pdk-theme-options/modules/agent-abilities/class-pdk-agent-abilities.php`, `docs/modules/*.md`.
+- Testsite (2026-12-08, alleen gelezen): woocommerce.pdk-test.nl, WordPress 7.1.5, `/var/www/739187d8-7a29-42ba-89d1-aaaf31e1b2bc/public_html`, PHP 8.5.13, PDK 2.6.0 in `wp-content/mu-plugins/pdk-theme-options` via pdk-mu-installer 1.1.0, wp-cli aanwezig, `opcache.enable_cli=false` (meten kan alleen via een web-request).
 
 ## User answers
 
 | # | Vraag | Antwoord |
 |---|---|---|
-| U1 | Admin-plek | Alles in de PDK-tab (6 pagina's als sub-tabs), geen eigen top-level menu |
-| U2 | Taal | Text domain `seo-health-check` + .po/.mo behouden, geladen vanuit de modulemap |
-| U3 | Uninstall | PDK-uninstall wist ook SEOHC-tabellen, opties, transients, cron, rapportmap |
-| U4 | Standaard | Module standaard uit |
-| U6 | MCP | Abilities in agent-abilities: lezen (issues, scores, scanhistorie, launch checks), scan starten, bewerken (alt, SEO-titel, meta description) én pagina-aanpassingen zoals H1 |
-| U7 | OQ-01 uninstall terwijl losse plugin actief | Data laten staan |
-| U8 | Rechten | Alleen beheerders (`manage_options`); melden in CHANGELOG |
-| U9 | OQ-02 slash-bug | Herstellen in de kopie, vermelden in CHANGELOG |
-| U5 | Test | dev.local als testomgeving, met dummy data. Geen pdkmin-wachtwoord gegeven: admin via WP-CLI checken |
+| U1 | Scope | Admin-tab met status + MCP-ability `opcache-get-status`. Geen dashboard-widget, geen reset-knop |
+| U2 | Controle | Nieuwe build deployen naar de testsite (2.6.0 → 2.15.0 in mu-plugins), module aan, tab-cijfers vergelijken met de tijdelijk-PHP-bestand-methode uit het script |
+| U4 | OQ-OC-01 ability-test op testsite | Ja, tijdelijk `agent_abilities` aan + tijdelijk application password; na afloop weer weg |
+| U5 | Tabel | Kolommen Controle / Ingesteld / Huidig / Oordeel; drempels blijven U3 (wasted vast 5%). Budget naar 10. Screenshot voor/nu: alleen ter info |
+| U3 | Drempels | Rood: cache_full, oom_restarts > 0, keys ≥ 95% van max. Oranje: wasted ≥ 5%, hit rate < 95%, vrij geheugen < 10%, interned strings ≥ 90%, hash_restarts > 0 |
 
 ## Decisions log
 
-- Tabel-, optie-, hook- en transientnamen (`seohc_*`) ongewijzigd: overstappende sites houden hun scanhistorie.
-- Module doet niets als de losse plugin actief is (guard zoals IMGX).
-- Eigen SEOHC-updater vervalt (PDK-updater dekt de plugin). Composer/phpcs/readme.txt niet mee.
-- Tabellen aanmaken/upgraden via `seohc_db_version`-check bij laden (mu-plugin: geen activation hook).
-- Versie 2.14.0 (minor: nieuwe module).
+- Testsite: `agent_abilities` stond vóór de run al aan → zo gelaten (eindstaat 'zoals aangetroffen' gaat boven brief-aanname 'OFF'). Backup 2.6.0 blijft in `~/pdk-theme-options-2.6.0-backup`.
+
+- Noemer ≤ 0 → check `unknown` (generieke guard, tester-lezing D-OC-06 bevestigd door coordinator; intern, omkeerbaar). Ability-H-tests in tests/test-opcache.php i.p.v. test-agent-abilities.php.
+
+- B2 geverifieerd op testsite (php -r): CLI opcache.enable=1, enable_cli=0, opcache_get_status=false; extension_loaded('Zend OPcache')=true, 'opcache'=false.
+
+- Versie 2.15.0 (minor: nieuwe module + ability).
+- `.gitignore` (regel `reference/`, wijziging van de gebruiker) gaat mee in de featurecommit (gebruiker, 2026-12-08).
 
 ## Task table
 
 | # | Taak | Agent | Status | Evidence |
 |---|---|---|---|---|
-| 1 | Delta-brief | product-analyst | DONE_WITH_CONCERNS | 19 AC, 15 issuetypes in dummy-data S00–S17; OQ-01 open; guard moet vóór define/require (D2) |
-| 1b | Brief-patch U6–U8, slice 2 MCP (36 AC, 12 abilities) | product-analyst | DONE_WITH_CONCERNS | R-10 Oxygen-meta onbekend, R-09 geen SEO-plugin mogelijk |
-| 2 | Review brief | doc-reviewer | DONE_WITH_CONCERNS | B1 slash-marker zonder backslash, B2 AC-017 hangt van slice 2 af; M1–M13 (revisie, kses, alt-sanitize, builder alt, scannable, REST-route, WP-CLI admin-bootstrap) |
-| 2b | Brief rework 1/2 | product-analyst | DONE_WITH_CONCERNS | 38 AC (slice 1: 001–019+037, slice 2: 020–036+038), D1–D28; REST-route en Oxygen 6-meta live vast te stellen |
-| 2c | Recheck brief | — | Skipped | coordinator grep: B1 (chr(92)-marker, wp_slash-seed :187-198), B2 (AC-017 zonder slice 2), OQ's gesloten; volledige recheck overgeslagen om runbudget te sparen, code-review vangt rest |
-| 3 | Slice 1: import + wiring | backend-dev | DONE_WITH_CONCERNS | lint 0 fail; run.php 12/13 (out-of-scope: css-framework-slice2 hardcodet 2.13.0); dev.local: off=geen tabellen, on=3 tabellen db v4, 6 views renderen, 0 oude slugs, deactivate ruimt cron; Oxygen 6-meta = `_oxygen_data` |
-| 4 | Slice 1: zelftest + live dev.local met dummy data | tester | DONE_WITH_CONCERNS | run.php 14/14 groen (seohc 72 checks); live 18/20 AC PASS; FAIL AC-014 (`uninstall.php:60-65` glob mist `.htaccess`), FAIL AC-010 (fputcsv deprecation :75/:92). Dummy data S00–S18b + A01 staat op dev.local, scan 28/28, 76 issues, alle 15 types; cleanup `seohc-seed.php cleanup` |
-| 4b | Fixronde 1: uninstall-dotfiles + fputcsv | backend-dev | DONE | run.php 14/0; seohc-admin ALL PASS, mail ALL PASS, uninst-verify ALL PASS (module uit tijdens verify); reseed 21 items, check ALL PASS 28/27/76/70 |
-| 5 | Review slice 1 | code-reviewer | DONE | geen bevindingen ≥75; onder drempel: multisite usermeta, netwerk-deactivatie alleen huidige site |
-| 5b | Demo slice 1 | gebruiker | aangeboden | wp-admin → PDK Theme Options → SEO Health; feedback nog open |
-| 6 | Slice 2: MCP-abilities | backend-dev | DONE_WITH_CONCERNS | run.php 14/0; 12 abilities live; REST `/wp-abilities/v1/abilities/<name>/run` (GET readonly, POST writes) 200/403/405; writes + weigeringen OK, revisies OK, 21710 ongewijzigd. Agent Connector vervangt permission_callback → edit_post-check ook in write-callbacks. Scan nu 29/79 (1 onverklaarde extra pagina) |
-| 7 | Slice 2: tests live | tester | BLOCKED (poging 3) | run.php 14/0 (seohc 170 checks); live 205 PASS / 3 FAIL: AC-030 alt-write zonder post_id of op builderpagina maakt gepubliceerde kopie (save_alt(…,0) → get_post(0) valt terug op global $post van de scan). Rank Math: update-meta succes 18/18, AC-005 met rankmath ALL PASS, dummy-helper maskeerde Rank Math (gefixt). 29e pagina = kopie S09 door dit defect, opgeruimd. Minor: REST-domeinfouten geven 500 |
-| 7b | Fixronde slice 2: alt-kopie + REST-status | backend-dev | DONE (coordinator-geverifieerd) | save_alt/update_alt_in_content: post_id<=0 = alleen media; resolver herstelt global $post; seo_error zet 4xx via SEO_STATUS (default 422). Coordinator: run.php 14/0; seed→check ALL PASS→seohc-abilities 208 PASS / 0 FAIL (exit 0), 'geen nieuwe posts'; eindstaat 28/27/76/70, Rank Math + Oxygen actief. NB: seohc-abilities.php is niet herhaalbaar zonder reseed (AC-024 verwacht eerste scan) |
-| 8b | Minors + get_post(0)-helper | backend-dev | DONE (coordinator-geverifieerd) | wp_slash in save_alt/save_meta (inline-edit:215,:330); unsupported_block vóór mismatch; safe_get_post() :569-571. Coordinator: run.php 14/0; seed→check ALL PASS→abilities 208/0 exit 0; alt `C:\pad` via ability: meta en content gelijk; eindstaat 28/27/76/70; Oxygen + Rank Math actief; mu-plugins in sync |
-| 8 | Review slice 2 + cross-cutting | code-reviewer | DONE | 0 critical/important; minor: (1) update_post_meta unslasht alt/meta (inline-edit:215,:330, ook in 0.10.1) → wp_slash; (2) set_heading_level checkt mismatch vóór unsupported_block (class-pdk-seo-health-check.php:250-255) |
-| 5 | Review | code-reviewer | pending | |
-
-## Fix queue (na tester slice 1)
-
-- `modules/seo-health-check/includes/class-seohc-csv-exporter.php:75, :92` — `fputcsv()` zonder `$escape`-argument geeft E_DEPRECATED op PHP 8.4+ (dev.local draait 8.5). Gemeld door een andere sessie; bevestigd via grep. Mee in de backend-dev-fixronde. Juiste fix: alle vijf posities expliciet, `fputcsv( $out, $row, ',', '"', '\\' )` (huidig gedrag behouden) — NIET de voorgestelde `fputcsv( $out, $row, ',', '\\' )`: het 4e argument is `$enclosure`, dat zou de CSV met backslashes omsluiten.
-
-- Bevestigd door tester (AC-014): uninstall verwijdert `uploads/seo-health-check/` niet (17/18 checks). Bevestigen met tester-evidence vóór de fixronde.
+| 1 | Brief `docs/opcache-brief.md` | product-analyst | DONE_WITH_CONCERNS | 9 FR, 13 AC (AC-OC-001..013), D-OC-01..11, R-OC-01..06; concerns: AC-OC-008 regel 210 onduidelijk, WP-versie testsite onbekend (ability ≥ 6.9), sprong 2.6.0→2.15.0 |
+| 2 | Doc-review brief | doc-reviewer | DONE_WITH_CONCERNS | 2 blockers (B1 SEO-test pint 2.14.0 + eerste CHANGELOG-kop; B2 CLI enable_cli → onterecht unavailable), 7 major, 11 minor; AC-OC-006-grenzen herberekend: correct |
+| 3 | Rework brief 1/2 | product-analyst | DONE | B1–B2, M1–M7, m1–m11 verwerkt; 307 regels. Recheck: coordinator-grep (enable_cli, sys_getloadavg, Zend OPcache, integer-checks, auth-cookie, SEO-test in scope, backup-pad; geen /proc, geen 6.9-caveat) — `Skipped: doc-reviewer recheck — gerichte grep volstaat, runbudget` |
+| 4 | Mode A: tests/test-opcache.php + SEO-versietest (B1) | tester | DONE | run.php 15 bestanden, 1 mislukt (test-opcache expected-red, 18/21: module/versie ontbreken); test-seo-health-check 171 OK versie-onafhankelijk; referentie-impl in scratchpad haalt alle collect/render-checks |
+| 5 | Implementatie module + ability + docs + 2.15.0 | backend-dev | DONE (coordinator-geverifieerd) | run.php 15 bestanden, 0 mislukt (test-opcache 72, seo 171); php -l 6/6 OK; diff class-pdk-admin.php alleen opcache-regels |
+| 6 | Code review | code-reviewer | DONE | 0 critical/important; 5 minor: (1) extra ini-stringlijst + dode is_scalar-tak opcache:61 → `! $ini()`; (2) non-ok checks JSON [] i.p.v. {} (opcache:52, abilities:143); (3) opcache.md:36 'alle vergelijkingen integer' onjuist; (4) AC-OC-009-test checkt state ok niet, dode $json (test-opcache:490-507); (5) AC-OC-010 in test-opcache.php (al in decisions log) |
+| 7 | Mode B: dev.local (L) + testsite (T, AC-OC-013) | tester | DONE | dev.local tab-off/tab-on/ability-on/ability-null ALL PASS (editor 0 bytes, REST 403; CLI state ok/disabled, nooit unavailable). Testsite 2.15.0, R1/T/R2/A geldig 1e poging (web-SAPI litespeed, start_time 1796130122 = 'Actief sinds 2026-12-01 14:02', 18 driftchecks OK, anoniem 401). Eindstaat: 0 app-passwords, geen oc-*.php, home/wp-login 200. Afwijkingen: agent_abilities stond al AAN op testsite → zo gelaten; Oxygen stond al INACTIEF op dev.local (niet door ons) → vraag gebruiker. Bewijs: tests/live/opcache-results.md |
+| 8 | Fixronde minors 1–4 | backend-dev | DONE (coordinator-geverifieerd) | run.php 15/0; ini-lijst weg, checks {} bij non-ok, schema object, doc-zin, AC-OC-009-test strikt |
+| 9 | Kolommen Ingesteld/Huidig/Oordeel + `settings` in ability (wens gebruiker) | backend-dev | DONE (coordinator-geverifieerd) | run.php 15/0 (test-opcache 73); dev.local gesynct (diff -r leeg); testsite 2 bestanden + php -l, live-script opnieuw: T http 200, 4 kolommen, interned_strings 'Let op' (8 MB van 8 MB), rest Goed; A 200 state ok; anoniem 401; token vernietigd, 0 app-passwords, geen oc-*.php |
 
 ## Open questions
 
 | ID | Vraag | Trigger | Status |
 |---|---|---|---|
-| OQ-01 | Uninstall terwijl losse plugin actief | — | answered (U7) |
-| OQ-02 | Slash-bug in `update_alt_in_content()` herstellen in de kopie (D22)? | before Slice 2 | answered: ja, herstellen + CHANGELOG (U9) |
+| OQ-OC-01 | Mag `agent_abilities` tijdelijk aan op de testsite met een tijdelijk application password, om de ability via REST te checken? | vóór AC-OC-013 (testsite-run) | answered (U4): ja, tijdelijk; na afloop module uit en application password verwijderd |
 
 ## Session state
 
-- Phase 5 (rapport). Alle AC's groen, minors opgelost. Module + agent_abilities AAN op dev.local; Rank Math actief. Local stack N/A.
-- Gecommit (c8065d2) en PR #11 naar main geopend.
-- Done: zie Release (2026-12-08).
-
-## Release (2026-12-08)
-
-- PR #11 merged (merge commit 5b36972), tag v2.14.0 pushed, GitHub release v2.14.0 published: not a pre-release, not a draft, `releases/latest` = v2.14.0. Release notes = the CHANGELOG 2.14.0 section.
-- Customers get the update through the installer's `zipball_url`. pdk-mu-installer was unchanged, so no zip re-upload is needed.
-- Branch `feature/seo-health-check` deleted locally and on GitHub.
+- Phase 2, slice 1 (enige slice). Local stack: N/A.
+- Phase 5. Next: commit (incl. .gitignore) + PR; daarna gebruiker review → merge + tag v2.15.0 + release (niet pre-release). Open: Oxygen stond inactief op dev.local (vraag gebruiker).
