@@ -84,5 +84,11 @@ Branch: `feature/seo-health-check` · Brief: `docs/seo-health-check-brief.md` ·
 ## Session state
 
 - Phase 5 (rapport). Alle AC's groen, minors opgelost. Module + agent_abilities AAN op dev.local; Rank Math actief. Local stack N/A.
-- Gecommit (c8065d2) en PR #11 naar main geopend. Geen tag/release.
-- Next: gebruiker reviewt PR #11 en de tab in wp-admin; daarna merge + tag v2.14.0 + release (niet pre-release).
+- Gecommit (c8065d2) en PR #11 naar main geopend.
+- Done: zie Release (2026-12-08).
+
+## Release (2026-12-08)
+
+- PR #11 merged (merge commit 5b36972), tag v2.14.0 pushed, GitHub release v2.14.0 published: not a pre-release, not a draft, `releases/latest` = v2.14.0. Release notes = the CHANGELOG 2.14.0 section.
+- Customers get the update through the installer's `zipball_url`. pdk-mu-installer was unchanged, so no zip re-upload is needed.
+- Branch `feature/seo-health-check` deleted locally and on GitHub.
