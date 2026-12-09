@@ -30,7 +30,7 @@ namespace {
 	$pdk = dirname( __DIR__ ) . '/pdk-theme-options';
 
 	define( 'ABSPATH', __DIR__ . '/' );
-	define( 'WP_PLUGIN_DIR', sys_get_temp_dir() . '/pdk-oxel-test-' . getmypid() . '/plugins' );
+	define( 'WP_PLUGIN_DIR', sys_get_temp_dir() . '/pdk-oxel-test-' . getmypid() . '-' . bin2hex( random_bytes( 4 ) ) . '/plugins' );
 
 	define( 'PDK_STORAGE_DIR', dirname( WP_PLUGIN_DIR ) . '/uploads/pdk-theme-options/' );
 

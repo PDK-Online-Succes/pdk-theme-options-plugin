@@ -32,6 +32,7 @@ class PDK_Plugin {
 		'css_framework'    => [ 'file' => 'modules/css-framework/class-pdk-css-framework.php',       'class' => 'PDK_CSS_Framework' ],
 		'seo_health_check' => [ 'file' => 'modules/seo-health-check/class-pdk-seo-health-check.php', 'class' => 'PDK_SEO_Health_Check' ],
 		'opcache'          => [ 'file' => 'modules/opcache/class-pdk-opcache.php',                   'class' => 'PDK_OPcache' ],
+		'spam_monitor'     => [ 'file' => 'modules/spam-monitor/class-pdk-spam-monitor.php',         'class' => 'PDK_Spam_Monitor' ],
 	];
 
 	private function __construct() {
@@ -93,6 +94,11 @@ class PDK_Plugin {
 			// is_module_enabled() geeft false zodra een afhankelijkheid (WooCommerce)
 			// ontbreekt — zulke modules worden dus nooit ingeladen.
 			if ( ! PDK_Settings::is_module_enabled( $module_key ) ) {
+				// Spam-monitor: de dagelijkse scan meldt zich af zodra de module uit staat.
+				// Zonder het modulebestand te laden; wp_unschedule_hook() schrijft niets zonder event.
+				if ( 'spam_monitor' === $module_key ) {
+					wp_unschedule_hook( 'pdk_sm_daily' );
+				}
 				continue;
 			}
 
@@ -191,6 +197,9 @@ class PDK_Plugin {
 		IMGX\Generator::clear_scheduled_events();
 
 		self::deactivate_seo_health_check();
+
+		// Spam-monitor: altijd afmelden, ook als de module niet geladen is.
+		wp_unschedule_hook( 'pdk_sm_daily' );
 
 		flush_rewrite_rules();
 	}

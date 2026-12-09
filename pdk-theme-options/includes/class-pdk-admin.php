@@ -37,6 +37,7 @@ class PDK_Admin {
 		'css_framework'    => 'CSS Framework',
 		'seo_health_check' => 'SEO Health',
 		'opcache'          => 'OPcache-controle',
+		'spam_monitor'     => 'Spam-monitor',
 	];
 
 	/** Tabs met een code-editor → het bestand in de storage-map. */
@@ -346,6 +347,11 @@ class PDK_Admin {
 					$this->save_css_framework(); // bij een fout een redirect met error.
 				}
 				break;
+			case 'spam_monitor':
+				if ( class_exists( 'PDK_Spam_Monitor' ) ) {
+					$this->save_spam_monitor(); // bij een fout een redirect met error.
+				}
+				break;
 			case 'security':
 				$this->save_security();
 				break;
@@ -365,6 +371,26 @@ class PDK_Admin {
 			admin_url( 'admin.php' )
 		) );
 		exit;
+	}
+
+	private function save_spam_monitor(): void {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput
+		$post  = isset( $_POST['spam_monitor'] ) && is_array( $_POST['spam_monitor'] ) ? wp_unslash( $_POST['spam_monitor'] ) : [];
+		$input = [];
+		foreach ( [ 'email', 'trusted_ips' ] as $key ) {
+			if ( isset( $post[ $key ] ) && is_string( $post[ $key ] ) ) {
+				$input[ $key ] = $post[ $key ];
+			}
+		}
+
+		$result = PDK_Spam_Monitor::save( $input );
+		if ( $result['errors'] ) {
+			wp_safe_redirect( add_query_arg(
+				[ 'page' => self::PAGE_SLUG, 'tab' => 'spam_monitor', 'error' => rawurlencode( __( 'Niets opgeslagen: ', 'pdk-theme-options' ) . implode( ' ', $result['errors'] ) ) ],
+				admin_url( 'admin.php' )
+			) );
+			exit;
+		}
 	}
 
 	private function save_css_framework(): void {
@@ -737,7 +763,7 @@ class PDK_Admin {
 		}
 
 		// Tabs met eigen forms (geen wrapper-form nodig — anders geneste forms).
-		$standalone_tabs = [ 'language_checker', 'custom_fonts', 'libraries', 'imgx', 'image_sizes', 'oxygen_elements', 'seo_health_check', 'opcache' ];
+		$standalone_tabs = [ 'language_checker', 'custom_fonts', 'libraries', 'imgx', 'image_sizes', 'oxygen_elements', 'seo_health_check', 'opcache', 'spam_monitor' ];
 		$use_form        = ! in_array( $tab, $standalone_tabs, true );
 		?>
 		<div class="wrap pdk-wrap">
@@ -813,6 +839,7 @@ class PDK_Admin {
 			'css_framework'    => __( 'CSS Framework', 'pdk-theme-options' ),
 			'seo_health_check' => __( 'SEO Health', 'pdk-theme-options' ),
 			'opcache'          => __( 'OPcache-controle', 'pdk-theme-options' ),
+			'spam_monitor'     => __( 'Spam-monitor', 'pdk-theme-options' ),
 		];
 
 		foreach ( $module_tab_labels as $module => $label ) {
@@ -902,6 +929,11 @@ class PDK_Admin {
 			case 'opcache':
 				if ( class_exists( 'PDK_OPcache' ) ) {
 					PDK_OPcache::render_inline();
+				}
+				break;
+			case 'spam_monitor':
+				if ( class_exists( 'PDK_Spam_Monitor' ) ) {
+					PDK_Spam_Monitor::render_inline();
 				}
 				break;
 		}

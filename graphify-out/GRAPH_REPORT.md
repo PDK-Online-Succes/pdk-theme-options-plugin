@@ -1,87 +1,89 @@
 # Graph Report - pdk-theme-options-plugin  (2026-12-08)
 
 ## Corpus Check
-- 104 files · ~199,783 words
+- 104 files · ~201,800 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 1253 nodes · 2138 edges · 90 communities (38 shown, 52 thin omitted)
-- Extraction: 72% EXTRACTED · 28% INFERRED · 0% AMBIGUOUS · INFERRED: 590 edges (avg confidence: 0.8)
+- 1250 nodes · 2243 edges · 92 communities (36 shown, 56 thin omitted)
+- Extraction: 69% EXTRACTED · 31% INFERRED · 0% AMBIGUOUS · INFERRED: 693 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `0deb0ebc`
+- Built from commit: `3a600f6c`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- Launch Checks
-- Repository
-- Admin
-- Site Settings
+- SEOHC_Launch_Checks
+- SEOHC_Repository
+- PDK_Admin
+- PDK_Settings
 - Picture Renderer
-- Mailer
+- SEOHC_Mailer
 - Generator
 - Mu Installer
-- Helpers
-- Schedule
-- Agent Abilities
-- Image Sizes
-- Css Framework
-- Seo Meta
-- Scan Queue
-- Issues List Table
-- Settings
-- Scanner
+- PDK_Libraries
+- self
+- PDK_Agent_Abilities
+- PDK_Image_Sizes
+- PDK_CSS_Framework
+- SEOHC_SEO_Meta
+- SEOHC_Scan_Queue
+- SEOHC_Issues_List_Table
+- SEOHC_Settings
+- SEOHC_Scanner
 - Libraries
-- Loader
-- Seo Health Check
+- .add_action
+- PDK_SEO_Health_Check
 - Seo Health Check Brief
-- Custom Fonts
+- PDK_Custom_Fonts
 - Admin 2
-- Security
-- Pages List Table
+- PDK_Security
+- SEOHC_Forms
+- .render_tab_content
 - Files
-- Admin 3
+- SEOHC_Admin
 - Readme
-- Image Sizes Batch
-- Oxygen Elements
+- PDK_Image_Sizes_Batch
+- pdk_file_is_tampered
 - Custom Functions
 - Settings 2
-- Delivery Time
-- Inline Edit
+- PDK_Delivery_Time
+- SEOHC_Inline_Edit
 - Variants
 - Css Framework Brief
-- Plugin
+- helpers.php
 - Batch Processor
 - Plugin 2
 - Delivery Time 2
-- Link Checker
+- SEOHC_Link_Checker
 - Afbeeldingsmaten Brief
 - Custom Functions 2
 - Capabilities
 - Converter
 - Vacation Mode
-- Plugin 3
+- SEOHC_Plugin
 - Css Framework 2
 - Cli
-- Language Checker
+- PDK_Language_Checker
 - Imgx Lqip Brief
 - Agent Abilities 2
-- Installer
+- SEOHC_Installer
 - Updater
 - Logger
-- Content Resolver
+- SEOHC_Content_Resolver
 - Imgx
 - Critical Error Status
 - Image Sizes Admin
-- Csv Exporter
-- Sku Restriction
-- Agent Abilities 3
+- WP_Error
+- PDK_SKU_Restriction
+- OPcache-controle
 - Imgx 2
-- Oxygen
+- PDK_OPcache
 - Site Health
-- Scans Page
+- SEOHC_Dashboard_Widget
+- SEOHC_Scans_Page
 - Image Sizes 2
 - Logo Pdk Online Succes
 - Imgx Admin
@@ -91,22 +93,24 @@
 - Editor
 - Oxygen Elements 2
 - Login Background
-- Critical Error
+- PDK_Critical_Error_Status
 - Language Checker 2
 - Login Page 2
-- Helpers 2
+- .seo_ensure_revision
+- pdk_oxygen6_active
+- pdk_frontend_outputs
 
 ## God Nodes (most connected - your core abstractions)
-1. `SEOHC_Repository` - 66 edges
+1. `SEOHC_Repository` - 73 edges
 2. `PDK_Admin` - 52 edges
 3. `PDK_Settings` - 49 edges
 4. `SEOHC_Launch_Checks` - 48 edges
 5. `PDK_Agent_Abilities` - 46 edges
-6. `SEOHC_Settings` - 39 edges
-7. `Generator` - 38 edges
-8. `SEOHC_Admin` - 35 edges
-9. `PDK_SEO_Health_Check` - 33 edges
-10. `SEOHC_Scan_Queue` - 31 edges
+6. `PDK_SEO_Health_Check` - 42 edges
+7. `SEOHC_Settings` - 40 edges
+8. `Generator` - 38 edges
+9. `SEOHC_Admin` - 35 edges
+10. `SEOHC_Scan_Queue` - 34 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `Guard against standalone plugin (defined SEOHC_VERSION, D2)` --semantically_similar_to--> `v2.10.0 Afbeeldingsmaten + IMGX modules`  [INFERRED] [semantically similar]
@@ -132,25 +136,21 @@
 - **Importing a standalone plugin as a PDK module (IMGX precedent, SEOHC)** — imgx_precedent_pattern, module_imgx, module_seo_health_check, docs_seo_health_check_brief_standalone_plugin_guard, docs_seo_health_check_brief_names_unchanged, seo_health_check_standalone_plugin [INFERRED 0.85]
 - **PDK Online Succes logo lockup: mark, wordmark, tagline and shared palette** — pdk_theme_options_assets_img_logo_pdk_online_succes_wordmark_pdk, pdk_theme_options_assets_img_logo_pdk_online_succes_tagline_online_succes, pdk_theme_options_assets_img_logo_pdk_online_succes_rocket_mark, pdk_theme_options_assets_img_logo_pdk_online_succes_brand_palette [EXTRACTED 1.00]
 
-## Communities (90 total, 52 thin omitted)
+## Communities (92 total, 56 thin omitted)
 
-### Community 3 - "Site Settings"
-Cohesion: 0.08
-Nodes (6): PDK_Settings, pdk_client_logo_url(), pdk_company_address(), pdk_opening_hours_html(), pdk_site_setting(), PDK_Site_Settings
+### Community 3 - "PDK_Settings"
+Cohesion: 0.07
+Nodes (7): PDK_Settings, pdk_day_labels(), pdk_client_logo_url(), pdk_company_address(), pdk_opening_hours_html(), pdk_site_setting(), PDK_Site_Settings
 
-### Community 8 - "Helpers"
-Cohesion: 0.06
-Nodes (17): pdk_code_files(), pdk_config_code_editors(), pdk_current_user_can_edit_code(), pdk_ensure_storage_dir(), pdk_file_is_tampered(), pdk_is_oxygen_element_file(), pdk_map_code_cap(), pdk_maybe_create_storage_file() (+9 more)
+### Community 9 - "self"
+Cohesion: 0.10
+Nodes (3): SEOHC_CSV_Exporter, SEOHC_Schedule, self
 
-### Community 10 - "Agent Abilities"
-Cohesion: 0.05
-Nodes (4): PDK_Agent_Abilities, PDK_Loader, WP_Error, WP_Post
-
-### Community 15 - "Issues List Table"
+### Community 15 - "SEOHC_Issues_List_Table"
 Cohesion: 0.06
 Nodes (3): SEOHC_Issues_List_Table, SEOHC_Pages_List_Table, WP_List_Table
 
-### Community 17 - "Scanner"
+### Community 17 - "SEOHC_Scanner"
 Cohesion: 0.12
 Nodes (4): DOMDocument, WP_Post, WP_Post, SEOHC_Scanner
 
@@ -166,13 +166,17 @@ Nodes (18): v2.14.0 SEO Health Check module release, dev.local test site (Local,
 Cohesion: 0.16
 Nodes (16): CHANGELOG, REST route prefix protection (denylist, not allowlist), v2.11.0 Oxygen Element Studio module, v2.8.0 Libraries module (JS/CSS files), v2.9.0 Security: XML-RPC off, /wp/v2/ behind login, Libraries (JS/CSS) module, Oxygen Element Studio module, Security module (always active) (+8 more)
 
+### Community 31 - "pdk_file_is_tampered"
+Cohesion: 0.18
+Nodes (3): pdk_file_is_tampered(), PDK_Custom_CSS, PDK_Custom_JS
+
 ### Community 37 - "Css Framework Brief"
 Cohesion: 0.21
 Nodes (14): v2.13.0 CSS Framework module release, Thin Delta Brief: CSS Framework, Line-height = ratio x font-size + leading (V13), Logical properties only, -start/-end for RTL (V11), Assumes Oxygen Modern Normalize + flow rule (V7), No cascade layers (D-L1), Oxygen variables sync via saveVariables() with guards (OQ-CSS-04), Regenerate on plugin version change (D-P2, pdk_css_framework_built) (+6 more)
 
-### Community 38 - "Plugin"
-Cohesion: 0.12
-Nodes (3): PDK_Plugin, PDK_Loader, pdk_theme_options()
+### Community 38 - "helpers.php"
+Cohesion: 0.06
+Nodes (15): PDK_Plugin, pdk_code_files(), pdk_current_user_can_edit_code(), pdk_ensure_storage_dir(), pdk_is_library_file(), pdk_is_oxygen_element_file(), pdk_maybe_create_storage_file(), pdk_seed_file_hashes() (+7 more)
 
 ### Community 41 - "Delivery Time 2"
 Cohesion: 0.19
@@ -210,9 +214,9 @@ Nodes (8): Critical Error Status doc, Always-on (non-toggleable) module, handle_
 Cohesion: 0.50
 Nodes (5): render(), request(), setBusy(), start(), step()
 
-### Community 64 - "Agent Abilities 3"
-Cohesion: 0.20
-Nodes (9): Aan- en uitzetten, CLI en `enable_cli`, Grenzen, MCP-ability, Oordelen, OPcache-controle, Toestanden, Wat de tab toont (+1 more)
+### Community 64 - "OPcache-controle"
+Cohesion: 0.18
+Nodes (10): Aan- en uitzetten, Advies, CLI en `enable_cli`, Grenzen, MCP-ability, Oordelen, OPcache-controle, Toestanden (+2 more)
 
 ### Community 70 - "Image Sizes 2"
 Cohesion: 0.33
@@ -247,24 +251,24 @@ Cohesion: 0.67
 Nodes (4): Login Background Image, Brand Gradient Swoosh Motif, White-Label Login Screen Branding, Negative Space Form Area
 
 ## Knowledge Gaps
-- **64 isolated node(s):** `Aan- en uitzetten`, `Wat de tab toont`, `Oordelen`, `Toestanden`, `CLI en `enable_cli`` (+59 more)
+- **65 isolated node(s):** `LANGUAGES`, `theme`, `bundle`, `dom`, `textarea` (+60 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **52 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **56 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `SEOHC_Repository` connect `Repository` to `Inline Edit`, `Scans Page`, `Mailer`, `Schedule`, `Link Checker`, `Repository 2`, `Scan Queue`, `Issues List Table`, `Scanner`, `Seo Health Check`, `Image Sizes Batch`, `Installer`, `Content Resolver`, `Admin 3`, `Csv Exporter`?**
-  _High betweenness centrality (0.060) - this node is a cross-community bridge._
-- **Why does `PDK_Settings` connect `Site Settings` to `Admin`, `Delivery Time`, `Dashboard Widget`, `Plugin`, `Helpers`, `Agent Abilities`, `Image Sizes`, `Css Framework`, `Vacation Mode`, `Custom Fonts`, `Security`, `Custom Css`?**
-  _High betweenness centrality (0.057) - this node is a cross-community bridge._
-- **Why does `Plugin` connect `Plugin 2` to `Cli`?**
-  _High betweenness centrality (0.041) - this node is a cross-community bridge._
+- **Why does `PDK_Loader` connect `.add_action` to `Imgx 2`, `PDK_Admin`, `PDK_OPcache`, `helpers.php`, `PDK_Libraries`, `Login Page`, `PDK_Agent_Abilities`, `PDK_Image_Sizes`, `PDK_CSS_Framework`, `PDK_Language_Checker`, `PDK_SEO_Health_Check`, `Updater`, `PDK_Image_Sizes_Batch`, `pdk_file_is_tampered`?**
+  _High betweenness centrality (0.064) - this node is a cross-community bridge._
+- **Why does `PDK_Admin` connect `PDK_Admin` to `PDK_Settings`, `helpers.php`, `PDK_Libraries`, `.add_action`, `PDK_Language_Checker`, `PDK_Custom_Fonts`, `.render_tab_content`, `PDK_Image_Sizes_Batch`?**
+  _High betweenness centrality (0.037) - this node is a cross-community bridge._
+- **Why does `Settings` connect `Settings 2` to `Site Health`, `Batch Processor`, `self`, `Capabilities`, `Cli`, `Admin 2`, `Logger`?**
+  _High betweenness centrality (0.035) - this node is a cross-community bridge._
 - **Are the 268 inferred relationships involving `self` (e.g. with `.handle_install()` and `.handle_refresh()`) actually correct?**
   _`self` has 268 INFERRED edges - model-reasoned connections that need verification._
-- **Are the 30 inferred relationships involving `SEOHC_Repository` (e.g. with `.current_page_filters()` and `.new_since()`) actually correct?**
-  _`SEOHC_Repository` has 30 INFERRED edges - model-reasoned connections that need verification._
+- **Are the 37 inferred relationships involving `SEOHC_Repository` (e.g. with `.register_seo_health_abilities()` and `.seo_get_scan_history()`) actually correct?**
+  _`SEOHC_Repository` has 37 INFERRED edges - model-reasoned connections that need verification._
 - **Are the 36 inferred relationships involving `PDK_Settings` (e.g. with `.get_tabs()` and `.handle_image_size_create()`) actually correct?**
   _`PDK_Settings` has 36 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `Aan- en uitzetten`, `Wat de tab toont`, `Oordelen` to the rest of the system?**
-  _64 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **What connects `LANGUAGES`, `theme`, `bundle` to the rest of the system?**
+  _65 weakly-connected nodes found - possible documentation gaps or missing edges._

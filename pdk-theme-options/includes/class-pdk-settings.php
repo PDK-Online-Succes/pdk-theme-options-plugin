@@ -277,6 +277,12 @@ class PDK_Settings {
 			'opcache' => [
 				'enabled' => false,
 			],
+			// Spam-monitor: meldadres en vertrouwde IP's (constanten PDK_SM_* gaan voor).
+			'spam_monitor' => [
+				'enabled'     => false,
+				'email'       => '',
+				'trusted_ips' => [],
+			],
 			// Uitgeschakelde maten (blocklist, zie PDK_Image_Sizes::disabled()) en
 			// eigen maten (sleutel => breedte/hoogte/crop, altijd voorvoegsel `pdk_`).
 			'image_sizes' => [
@@ -313,6 +319,7 @@ class PDK_Settings {
 			'css_framework'           => __( 'CSS Framework', 'pdk-theme-options' ),
 			'seo_health_check'        => __( 'SEO Health Check', 'pdk-theme-options' ),
 			'opcache'                 => __( 'OPcache-controle', 'pdk-theme-options' ),
+			'spam_monitor'            => __( 'Spam-monitor', 'pdk-theme-options' ),
 		];
 	}
 
@@ -331,13 +338,14 @@ class PDK_Settings {
 			'delivery_time'           => __( 'Levertijd per weekdag met cutoff-tijd, shortcode [levertijd] (vereist WooCommerce).', 'pdk-theme-options' ),
 			'sku_restriction'         => __( 'SKU\'s beperken tot a-z, A-Z, 0-9, punt en koppelteken; automatisch opschonen en duplicaten blokkeren (vereist WooCommerce).', 'pdk-theme-options' ),
 			'language_checker'        => __( 'Taalbestanden beheren en verweesde vertalingen opschonen.', 'pdk-theme-options' ),
-			'agent_abilities'         => __( 'Eigen PHP, CSS en JS lees- en schrijfbaar maken voor een AI-agent via de Abilities API (WordPress 6.9+, bijvoorbeeld met de Agent Connector-plugin). De agent moet inloggen als gebruiker met code-editor rechten — zie de Rechten-tab. Met de module SEO Health Check aan komen er ook SEO-abilities bij (scanresultaten lezen, scannen, meta, alt-tekst en koppen aanpassen); die vereisen manage_options (beheerder). Met de module OPcache-controle aan komt de ability opcache-get-status erbij (ook manage_options).', 'pdk-theme-options' ),
+			'agent_abilities'         => __( 'Eigen PHP, CSS en JS lees- en schrijfbaar maken voor een AI-agent via de Abilities API (WordPress 6.9+, bijvoorbeeld met de Agent Connector-plugin). De agent moet inloggen als gebruiker met code-editor rechten — zie de Rechten-tab. Met de module SEO Health Check aan komen er ook SEO-abilities bij (scanresultaten lezen, scannen, meta, alt-tekst en koppen aanpassen); die vereisen manage_options (beheerder). Met de module OPcache-controle aan komt de ability opcache-get-status erbij (ook manage_options). Met de module Spam-monitor aan komt de ability spam-get-findings erbij: de laatste scanresultaten, alleen lezen (ook manage_options).', 'pdk-theme-options' ),
 			'imgx'                    => __( 'WebP- en AVIF-versies naast je bestaande JPEG- en PNG-bestanden zetten en uitserveren via <picture>. De originelen worden nooit gewijzigd.', 'pdk-theme-options' ),
 			'image_sizes'             => __( 'Geregistreerde afbeeldingsmaten bekijken, aan/uit zetten en eigen maten aanmaken. Uitzetten stopt alleen nieuwe generatie — bestaande bestanden blijven staan.', 'pdk-theme-options' ),
 			'oxygen_elements'         => __( 'Eigen opslaglocatie "PDK Elementen" voor Element Studio in Oxygen 6: elementen, macro\'s en presets die je in de builder maakt, komen in wp-content/uploads/pdk-theme-options/oxygen-elements/ (net als custom-functions.php) en overleven plugin- en Oxygen-updates.', 'pdk-theme-options' ),
 			'css_framework'           => __( 'Fluid typografie en ruimte (Utopia-stijl, clamp en cqi), basisstijlen voor koppen en p, flow-regel en layoutklassen (section-breedte, breakout, auto-grid) als één gegenereerd CSS-bestand.', 'pdk-theme-options' ),
 			'seo_health_check'        => __( 'Scant berichten en pagina’s op on-page SEO-problemen (titels, beschrijvingen, alt-teksten, koppen, dunne content, kapotte interne links), met paginascores, geplande scans en launch checks. Alleen voor beheerders. Gebruik niet tegelijk met de losse plugin SEO Health Check.', 'pdk-theme-options' ),
 			'opcache'                 => __( 'Toont de live OPcache-status van de server (geheugen, hit rate, restarts, load) met een oordeel per check. Alleen lezen, alleen voor beheerders.', 'pdk-theme-options' ),
+			'spam_monitor'            => __( 'Zoekt naar geïnjecteerde spamlinks, nieuwe application passwords, verdachte beheerderssessies, wijzigingen in de beheerders en onbekende pluginmappen. Dagelijkse scan met een mail bij nieuwe bevindingen, directe melding bij een nieuw application password of een geïnstalleerde plugin, en het WP-CLI-commando wp pdk-scan. Alleen detectie: er wordt niets verwijderd of geblokkeerd.', 'pdk-theme-options' ),
 		];
 	}
 }

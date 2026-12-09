@@ -13,7 +13,7 @@ if ( PHP_SAPI !== 'cli' ) {
 $pdk = dirname( __DIR__ ) . '/pdk-theme-options';
 
 define( 'ABSPATH', __DIR__ . '/' );
-define( 'PDK_STORAGE_DIR', sys_get_temp_dir() . '/pdk-lib-test-' . getmypid() . '/' );
+define( 'PDK_STORAGE_DIR', sys_get_temp_dir() . '/pdk-lib-test-' . getmypid() . '-' . bin2hex( random_bytes( 4 ) ) . '/' );
 define( 'PDK_STORAGE_URL', 'https://example.test/uploads/pdk-theme-options/' );
 define( 'PDK_LIBRARY_SUBDIR', 'libraries/' );
 
