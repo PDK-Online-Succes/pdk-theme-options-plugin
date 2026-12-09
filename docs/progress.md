@@ -70,4 +70,4 @@ WordPress-database: dev.local (Local by Flywheel). Zelftests via `php tests/run.
 ## Session state
 
 - Phase 2, slice 1 (enige slice). Local stack: dev.local + Mailpit.
-- Slice 1 klaar; alle AC-SM-001..016 PASS (H/L/T). Next: commit + push + PR; daarna op verzoek merge/tag v2.16.0/release (geen pre-release). Testsite draait al de te taggen tree.
+- Slice 1 klaar; alle AC-SM-001..016 PASS (H/L/T). Commit c92ff9e, PR #13 open. Next: daarna op verzoek merge/tag v2.16.0/release (geen pre-release). Testsite draait al de te taggen tree.
