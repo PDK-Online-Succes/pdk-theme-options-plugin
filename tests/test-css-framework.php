@@ -53,7 +53,7 @@ namespace {
 	define( 'PDK_PLUGIN_VERSION', '0.0.0-test' );
 	define( 'PDK_PLUGIN_DIR', $pdk . '/' );
 	define( 'PDK_CAP_EDIT_CODE', 'pdk_edit_custom_code' );
-	$tmp = str_replace( '\\', '/', sys_get_temp_dir() ) . '/pdk-cssfw-test-' . getmypid();
+	$tmp = str_replace( '\\', '/', sys_get_temp_dir() ) . '/pdk-cssfw-test-' . getmypid() . '-' . bin2hex( random_bytes( 4 ) );
 	define( 'PDK_STORAGE_DIR', $tmp . '/uploads/pdk-theme-options/' );
 	define( 'PDK_STORAGE_URL', 'https://example.test/uploads/pdk-theme-options/' );
 	mkdir( dirname( PDK_STORAGE_DIR ), 0777, true );

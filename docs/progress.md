@@ -1,84 +1,73 @@
-# Progress — OPcache-controle als module
+# Progress — Spam-monitor als module
 
-**Goal**: Nieuwe PDK-module die de live OPcache-status van de site toont (cijfers uit `reference/opcache-check.sh`) met een oordeel per metriek, plus een alleen-lezen MCP-ability. Release als 2.15.0 (minor).
+**Goal**: De referentieplugin `reference/pdk-spam-monitor/` (v1.0.0, alleen detectie en melding) opnemen als PDK-module, met tab (bevindingen + "Nu scannen" + instellingen) en een alleen-lezen MCP-ability. Release als 2.16.0 (minor).
 
-Branch: `feature/opcache-check` · Brief: `docs/opcache-brief.md` · Vorige ledger (SEO Health Check, uitgebracht in 2.14.0): zie de git-geschiedenis van dit bestand.
+Branch: `feature/spam-monitor` · Brief: `docs/spam-monitor-brief.md` · Vorige ledger (OPcache-controle, uitgebracht in 2.15.0): zie de git-geschiedenis van dit bestand.
 
 ## Profile
 
-- **Standard**, triage score 3. Files >10: 1 (~7), novel pattern: 0 (precedent: modules + admin-tab + agent-abilities), ambiguous: 1, irreversible: 0 (alleen lezen; deploy naar testsite), parallel: 0.
+- **Standard**, triage score 3. Files >10: 1, novel pattern: 0 (precedent SEO Health Check: losse plugin → module, plus OPcache-ability), ambiguous: 0 (referentie is normatief), irreversible: 1 (cron, mails, opties), parallel: 1 (detectie los van WP-integratie, maar klein).
 - `Skipped: architect` — bestaand modulepatroon.
 - `Skipped: ui-ux-designer` — één tab in bestaande PDK-adminstijl.
 - `Skipped: adversarial debate` — Standard draait nul debatcycli.
-- Tester: collapsed A+B (bestaande harness `php tests/run.php`).
 
 ## Run counter
 
-10 (limiet 10, bereikt): product-analyst brief, doc-reviewer brief, product-analyst rework 1/2, tester Mode A, backend-dev, code-reviewer, tester Mode B (L+T), backend-dev fixronde minors, backend-dev kolommen Ingesteld/Huidig/Oordeel, backend-dev advies
+8 (limiet 8, bereikt): product-analyst brief, doc-reviewer brief, product-analyst rework 1/2, tester Mode A, backend-dev, code-reviewer, tester Mode B, backend-dev fix
 
 ## Infrastructure
 
-`Local stack: N/A — WordPress-plugin zonder externe runtime-afhankelijkheden. Zelftests via php tests/run.php; live op dev.local en op de testsite woocommerce.pdk-test.nl (ssh -p 22 woocomme1@51.91.153.41).`
+| Dependency | Lokaal | Health check | Status |
+|---|---|---|---|
+| SMTP (wp_mail voor meldingen) | Local by Flywheel's ingebouwde Mailpit op dev.local (of `pre_wp_mail`/`wp_mail`-filter in de harness) | mail zichtbaar in Mailpit / gevangen door filter | pending |
+
+WordPress-database: dev.local (Local by Flywheel). Zelftests via `php tests/run.php`; live op dev.local (plugin als kopie in mu-plugins, Oxygen blijft actief).
 
 ## Input inventory
 
-- Spec: `reference/opcache-check.sh` (gitignored, brondata).
-- Precedent: `pdk-theme-options/modules/*`, `pdk-theme-options/includes/class-pdk-admin.php`, `pdk-theme-options/modules/agent-abilities/class-pdk-agent-abilities.php`, `docs/modules/*.md`.
-- Testsite (2026-12-08, alleen gelezen): woocommerce.pdk-test.nl, WordPress 7.1.5, `/var/www/739187d8-7a29-42ba-89d1-aaaf31e1b2bc/public_html`, PHP 8.5.13, PDK 2.6.0 in `wp-content/mu-plugins/pdk-theme-options` via pdk-mu-installer 1.1.0, wp-cli aanwezig, `opcache.enable_cli=false` (meten kan alleen via een web-request).
+- Incident: `reference/spamlinks-blogbrains-2026-12-03.txt` (gitignored; echte aanval, basis voor testdata U9).
+- Spec: `reference/pdk-spam-monitor/` (`pdk-spam-monitor.php`, `includes/detect.php`, `tests/test-detect.php`; gitignored).
+- Precedent: `pdk-theme-options/modules/seo-health-check/`, `pdk-theme-options/modules/opcache/`, `pdk-theme-options/modules/security/` (verwant: integriteitscontrole, mails), `docs/opcache-brief.md`, `docs/seo-health-check-brief.md`.
 
 ## User answers
 
 | # | Vraag | Antwoord |
 |---|---|---|
-| U1 | Scope | Admin-tab met status + MCP-ability `opcache-get-status`. Geen dashboard-widget, geen reset-knop |
-| U2 | Controle | Nieuwe build deployen naar de testsite (2.6.0 → 2.15.0 in mu-plugins), module aan, tab-cijfers vergelijken met de tijdelijk-PHP-bestand-methode uit het script |
-| U4 | OQ-OC-01 ability-test op testsite | Ja, tijdelijk `agent_abilities` aan + tijdelijk application password; na afloop weer weg |
-| U5 | Tabel | Kolommen Controle / Ingesteld / Huidig / Oordeel; drempels blijven U3 (wasted vast 5%). Budget naar 10. Screenshot voor/nu: alleen ter info |
-| U6 | Advies | Module geeft advies (tab + ability): interned ≥ 90% → ×2 (16–64 MB); memory: (gebruikt + verspild + extra interned) ≤ 60% van stap 128/192/256/384/512/768/1024, cache vol/oom → ≥ ×2; max_accelerated_files: stap 10000/20000/30000/60000/100000 met priem ≥ 2× keys; revalidate_freq < 60 bij validate_timestamps → 60; nooit lager. php.ini-blok met alleen wijzigingen + noot PHP_INI_SYSTEM (geverifieerd: access 4; revalidate_freq/validate_timestamps 7) |
-| U7 | Invoer | Advies moet in de php.ini editor van Enhance ('Add directive', directive en waarde apart). Oxygen op dev.local weer geactiveerd (ja) |
-| U3 | Drempels | Rood: cache_full, oom_restarts > 0, keys ≥ 95% van max. Oranje: wasted ≥ 5%, hit rate < 95%, vrij geheugen < 10%, interned strings ≥ 90%, hash_restarts > 0 |
+| U1 | Scope naast de referentie | Tab met bevindingen (laatste scan + "Nu scannen"), instellingen in de tab (mailadres, vertrouwde IP's; constanten `PDK_SM_EMAIL` / `PDK_SM_TRUSTED_IPS` gaan voor), alleen-lezen MCP-ability |
+| U2 | Losse plugin al op sites? | Nee, nergens — vrije naamgeving, geen overstaplogica |
+| U3 | Standaard | Uit |
+| U4 | OQ-SM-02 mailruis application passwords | `last_used`/`last_ip` blijven zichtbaar maar tellen niet mee in de hash (mail alleen bij nieuw/verwijderd password of andere bevinding) |
+| U5 | OQ-SM-03 voorfilter | Uitbreiden: voorfilter dekt alles wat de detectie kan vinden (opacity/height/width:0, gokken, aams, fruitmachine, roulette, blackjack, bookmaker) |
+| U6 | OQ-SM-01 testsite | Ja: woocommerce.pdk-test.nl (ssh -p 22 woocomme1@51.91.153.41), 2.16.0 erop, module aan, scan + `wp pdk-scan`; mail gevangen via `pre_wp_mail` (geen echte mail in de test); eindstand module aan |
+| U7 | Mails na de test op de testsite | Akkoord: echte mails naar het admin-adres van de testsite (l***@pdk.nl) bij gewijzigde bevindingen en directe meldingen |
+| U9 | Testdata | Echte injectie simuleren volgens `reference/spamlinks-blogbrains-2026-12-03.txt` (REST + application password, sst-link-blokken met de echte URL's, probe-post, spampost 2954, sessies met aanvaller-UA's, lege pluginmap `fix`, extra admin). Testsite: op een private testpagina/-post, daarna volledig opruimen |
+| U8 | Voorfilter (U5 uitgewerkt) | 3 termen: `%sst-link-%` OR `%.local%` OR `%href%` — sluitend t.o.v. de detectie |
 
 ## Decisions log
 
-- Testsite: `agent_abilities` stond vóór de run al aan → zo gelaten (eindstaat 'zoals aangetroffen' gaat boven brief-aanname 'OFF'). Backup 2.6.0 blijft in `~/pdk-theme-options-2.6.0-backup`.
-
-- Noemer ≤ 0 → check `unknown` (generieke guard, tester-lezing D-OC-06 bevestigd door coordinator; intern, omkeerbaar). Ability-H-tests in tests/test-opcache.php i.p.v. test-agent-abilities.php.
-
-- B2 geverifieerd op testsite (php -r): CLI opcache.enable=1, enable_cli=0, opcache_get_status=false; extension_loaded('Zend OPcache')=true, 'opcache'=false.
-
-- Versie 2.15.0 (minor: nieuwe module + ability).
-- `.gitignore` (regel `reference/`, wijziging van de gebruiker) gaat mee in de featurecommit (gebruiker, 2026-12-08).
+- Versie 2.16.0 (minor: nieuwe module + ability).
+- Hooks `pdk_sm_daily` en `admin_post_pdk_spam_scan` met 0 accepted args (WP's `do_action()` zonder args geeft `''`).
+- Brief-aanname "baseline mailt altijd" klopt niet op elke site (testsite: 0 bevindingen); geen productimpact, docs/modules noemt het niet.
 
 ## Task table
 
 | # | Taak | Agent | Status | Evidence |
 |---|---|---|---|---|
-| 1 | Brief `docs/opcache-brief.md` | product-analyst | DONE_WITH_CONCERNS | 9 FR, 13 AC (AC-OC-001..013), D-OC-01..11, R-OC-01..06; concerns: AC-OC-008 regel 210 onduidelijk, WP-versie testsite onbekend (ability ≥ 6.9), sprong 2.6.0→2.15.0 |
-| 2 | Doc-review brief | doc-reviewer | DONE_WITH_CONCERNS | 2 blockers (B1 SEO-test pint 2.14.0 + eerste CHANGELOG-kop; B2 CLI enable_cli → onterecht unavailable), 7 major, 11 minor; AC-OC-006-grenzen herberekend: correct |
-| 3 | Rework brief 1/2 | product-analyst | DONE | B1–B2, M1–M7, m1–m11 verwerkt; 307 regels. Recheck: coordinator-grep (enable_cli, sys_getloadavg, Zend OPcache, integer-checks, auth-cookie, SEO-test in scope, backup-pad; geen /proc, geen 6.9-caveat) — `Skipped: doc-reviewer recheck — gerichte grep volstaat, runbudget` |
-| 4 | Mode A: tests/test-opcache.php + SEO-versietest (B1) | tester | DONE | run.php 15 bestanden, 1 mislukt (test-opcache expected-red, 18/21: module/versie ontbreken); test-seo-health-check 171 OK versie-onafhankelijk; referentie-impl in scratchpad haalt alle collect/render-checks |
-| 5 | Implementatie module + ability + docs + 2.15.0 | backend-dev | DONE (coordinator-geverifieerd) | run.php 15 bestanden, 0 mislukt (test-opcache 72, seo 171); php -l 6/6 OK; diff class-pdk-admin.php alleen opcache-regels |
-| 6 | Code review | code-reviewer | DONE | 0 critical/important; 5 minor: (1) extra ini-stringlijst + dode is_scalar-tak opcache:61 → `! $ini()`; (2) non-ok checks JSON [] i.p.v. {} (opcache:52, abilities:143); (3) opcache.md:36 'alle vergelijkingen integer' onjuist; (4) AC-OC-009-test checkt state ok niet, dode $json (test-opcache:490-507); (5) AC-OC-010 in test-opcache.php (al in decisions log) |
-| 7 | Mode B: dev.local (L) + testsite (T, AC-OC-013) | tester | DONE | dev.local tab-off/tab-on/ability-on/ability-null ALL PASS (editor 0 bytes, REST 403; CLI state ok/disabled, nooit unavailable). Testsite 2.15.0, R1/T/R2/A geldig 1e poging (web-SAPI litespeed, start_time 1796130122 = 'Actief sinds 2026-12-01 14:02', 18 driftchecks OK, anoniem 401). Eindstaat: 0 app-passwords, geen oc-*.php, home/wp-login 200. Afwijkingen: agent_abilities stond al AAN op testsite → zo gelaten; Oxygen stond al INACTIEF op dev.local (niet door ons) → vraag gebruiker. Bewijs: tests/live/opcache-results.md |
-| 8 | Fixronde minors 1–4 | backend-dev | DONE (coordinator-geverifieerd) | run.php 15/0; ini-lijst weg, checks {} bij non-ok, schema object, doc-zin, AC-OC-009-test strikt |
-| 10 | Advies (advice in tab + ability) | backend-dev | DONE (coordinator-geverifieerd) | run.php 15/0 (test-opcache 86); testsite live: 128→192, 8→16, 10000 blijft, 2→60; A 200, anoniem 401, token weg, geen oc-*.php |
-| 11 | Enhance-invoer: tabel Directive / Settings i.p.v. pre-blok + note (wens gebruiker) | coordinator (budget op, kleine tekst/markup-wijziging) | DONE | run.php 15/0; testsite live: tabel toont opcache.memory_consumption 192, opcache.interned_strings_buffer 16, opcache.revalidate_freq 60 |
-| 9 | Kolommen Ingesteld/Huidig/Oordeel + `settings` in ability (wens gebruiker) | backend-dev | DONE (coordinator-geverifieerd) | run.php 15/0 (test-opcache 73); dev.local gesynct (diff -r leeg); testsite 2 bestanden + php -l, live-script opnieuw: T http 200, 4 kolommen, interned_strings 'Let op' (8 MB van 8 MB), rest Goed; A 200 state ok; anoniem 401; token vernietigd, 0 app-passwords, geen oc-*.php |
+| 1 | Brief `docs/spam-monitor-brief.md` | product-analyst | DONE_WITH_CONCERNS | 13 FR, 16 AC (AC-SM-001..016), D-SM-01..12, R-SM-01..07, 356 regels; OQ-SM-01..03 → beantwoord U4–U6; MU-modus: deactivate/uninstall-hooks alleen in harness te verifiëren |
+| 2 | Doc-review brief (incl. U4–U6) | doc-reviewer | DONE_WITH_CONCERNS | 2 blockers (B1 U4–U6 niet verwerkt; B2 echte mail tijdens/na testsite-run), 7 major (M1 array_replace_recursive breekt IP-lijst; M2 regex-grenzen; M3 seeds buiten mailcap; M4 persoonsgegevens in evidence; M5 voorfilter; M6 hash-definitie; M7 installer-val/backup/mailcap-locatie), 15 minor; citaties correct |
+| 3 | Rework brief 1/2 (+ addendum U9) | product-analyst | DONE | B1–B2, M1–M7, m1–m15 + U9 verwerkt; 518 regels. Recheck coordinator-grep: hash_key/HASH_SUFFIX, LIKES 3 termen, update_option, wp_die_handler, pdk-sm-findings, backup 2.15.0, sys_get_temp_dir, private testpagina, echte URL's/UA's, Firefox/94, left:1000px, glob, x1F; geen 'invented', geen mailadres — `Skipped: doc-reviewer recheck — gerichte grep volstaat, runbudget` |
+| 4 | Mode A: tests/test-spam-monitor.php (H) | tester | DONE | run.php 16 bestanden, 1 mislukt (test-spam-monitor expected-red 37/49, module ontbreekt); scratch-implementatie: 218 checks groen, mutaties gevangen; geen bestaande test pint 2.15.0 |
+| 5 | Implementatie module + ability + docs + 2.16.0 | backend-dev | DONE | coordinator-herhaling: run.php 16 bestanden, 0 mislukt (3 van 4 runs; 1 flaky: test-seo-health-check AC-015 `mkdir(): File exists` door pid-hergebruik in temp-map, bestaand probleem, zelfde patroon in test-spam-monitor); php -l 8 bestanden OK; 9 gewijzigd +126/-5, nieuw: modules/spam-monitor/ (2 klassen), docs/modules/spam-monitor.md |
+| 6 | Code review | code-reviewer | DONE_WITH_CONCERNS | 1 blocker: `admin_post_pdk_spam_scan`/`pdk_sm_daily` met loader-default 1 arg; `do_action()` zonder args geeft `''` → TypeError op `?array` ("Nu scannen" fataal); harnas riep callback zonder `''` aan. Verder geen bevindingen ≥75: escaping, nonce/cap, wachtwoord nooit gelezen, prepare, constanten byte-gelijk, voorfilter sluitend, hash, save(), cron, uninstall, versie/CHANGELOG, docs OK |
+| 8 | Fix blocker: hooks met 0 args | backend-dev | DONE | `daily` en `handle_scan` met `10, 0` (r. 23/27), signaturen ongewijzigd; overige hooks OK; dev.local read-only: accepted_args=0 voor beide; php -l OK (coordinator herhaald); run.php 16/0 |
+| 7 | Mode B: L dev.local + T testsite (AC-SM-016) + harnas-fix temp-mappen | tester | DONE_WITH_CONCERNS | harnas: temp-paden pid+random in 16 testbestanden, run.php 5× 16/0 (coordinator herhaald: 16/0); regressiecheck hook-dispatch (220 checks), faalt met TypeError op teruggedraaide fix; L dev.local `fails=0` AC-SM-002/-004..-007/-009/-012/-013 PASS, snapshot voor=na, Oxygen actief; T testsite stap 1-11 `FAILS=0`, tree-checksum gelijk (84 bestanden), eindstand 2.16.0 module aan, 1 event, home 200, mailcap weg (coordinator ssh-check bevestigd). Notes: testsite draait WP 7.2; baseline T had 0 bevindingen (geen B0-mail, brief nam aan van wel); security-mu-plugin stuurt eigen mail bij app-password |
 
 ## Open questions
 
 | ID | Vraag | Trigger | Status |
 |---|---|---|---|
-| OQ-OC-01 | Mag `agent_abilities` tijdelijk aan op de testsite met een tijdelijk application password, om de ability via REST te checken? | vóór AC-OC-013 (testsite-run) | answered (U4): ja, tijdelijk; na afloop module uit en application password verwijderd |
 
 ## Session state
 
-- Phase 2, slice 1 (enige slice). Local stack: N/A.
-- Phase 5. Gecommit (0deb0eb, incl. .gitignore), PR #12 geopend. Next: daarna gebruiker review → merge + tag v2.15.0 + release (niet pre-release). Open: Oxygen stond inactief op dev.local (vraag gebruiker).
-
-## Release (2026-12-08)
-
-- PR #12 merged (merge commit e7f7475), tag v2.15.0 pushed, GitHub release v2.15.0 published: not a pre-release, not a draft, `releases/latest` = v2.15.0. Release notes = the CHANGELOG 2.15.0 section.
-- Customers get the update through the installer's `zipball_url`. pdk-mu-installer was unchanged, so no zip re-upload is needed.
-- Test site woocommerce.pdk-test.nl already runs the same 2.15.0 code; the 2.6.0 backup stays in `~/pdk-theme-options-2.6.0-backup`.
-- Branch `feature/opcache-check` deleted locally and on GitHub.
+- Phase 2, slice 1 (enige slice). Local stack: dev.local + Mailpit.
+- Slice 1 klaar; alle AC-SM-001..016 PASS (H/L/T). Commit c92ff9e, PR #13 open. Next: daarna op verzoek merge/tag v2.16.0/release (geen pre-release). Testsite draait al de te taggen tree.

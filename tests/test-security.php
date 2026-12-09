@@ -15,7 +15,7 @@ $pdk = dirname( __DIR__ ) . '/pdk-theme-options';
 define( 'ABSPATH', __DIR__ . '/' );
 define( 'HOUR_IN_SECONDS', 3600 );
 
-$mu_dir = sys_get_temp_dir() . '/pdk-mu-test-' . getmypid();
+$mu_dir = sys_get_temp_dir() . '/pdk-mu-test-' . getmypid() . '-' . bin2hex( random_bytes( 4 ) );
 mkdir( $mu_dir, 0777, true );
 define( 'WPMU_PLUGIN_DIR', $mu_dir );
 

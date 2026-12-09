@@ -48,7 +48,7 @@ $pdk  = $root . '/pdk-theme-options';
 
 define( 'ABSPATH', __DIR__ );
 define( 'PDK_CAP_EDIT_CODE', 'pdk_edit_custom_code' );
-define( 'PDK_STORAGE_DIR', sys_get_temp_dir() . '/pdk-test-oc-' . getmypid() . '/' );
+define( 'PDK_STORAGE_DIR', sys_get_temp_dir() . '/pdk-test-oc-' . getmypid() . '-' . bin2hex( random_bytes( 4 ) ) . '/' );
 define( 'PDK_STORAGE_URL', 'https://example.test/pdk/' );
 define( 'PDK_PLUGIN_VERSION', 'test' );
 

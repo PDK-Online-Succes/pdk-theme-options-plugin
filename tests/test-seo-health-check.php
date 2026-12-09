@@ -27,7 +27,7 @@ $s = json_decode( (string) getenv( 'PDK_T_SCEN' ), true );
 
 define( 'ABSPATH', $GLOBALS['pdk_dir'] . '/tests/' );
 define( 'WP_UNINSTALL_PLUGIN', 'pdk-theme-options/pdk-theme-options-plugin.php' );
-$tmp = sys_get_temp_dir() . '/pdk-seohc-un-' . getmypid();
+$tmp = sys_get_temp_dir() . '/pdk-seohc-un-' . getmypid() . '-' . bin2hex( random_bytes( 4 ) );
 mkdir( $tmp . '/uploads', 0777, true );
 
 $GLOBALS['blog']   = 1;
@@ -239,7 +239,7 @@ foreach ( $need as $naam => $re ) { check( "AC-018 moduledoc beschrijft: {$naam}
 // ============================================================================
 echo "\nAC-015 Uninstall (kindprocessen met stubs)\n";
 // ============================================================================
-$harness_file = sys_get_temp_dir() . '/pdk-seohc-harness-' . getmypid() . '.php';
+$harness_file = sys_get_temp_dir() . '/pdk-seohc-harness-' . getmypid() . '-' . bin2hex( random_bytes( 4 ) ) . '.php';
 file_put_contents( $harness_file, $harness_code );
 register_shutdown_function( static function () use ( $harness_file ) { @unlink( $harness_file ); } );
 $un = (string) file_get_contents( $pdk . '/uninstall.php' );

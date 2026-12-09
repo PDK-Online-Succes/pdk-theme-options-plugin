@@ -14,7 +14,7 @@ if ( PHP_SAPI !== 'cli' ) {
 // Pad naar de plugin; de tests staan bewust buiten de map die uitgeleverd wordt.
 $pdk = dirname( __DIR__ ) . '/pdk-theme-options';
 
-define( 'ABSPATH', sys_get_temp_dir() . '/pdk-image-sizes-test-' . getmypid() . '/' );
+define( 'ABSPATH', sys_get_temp_dir() . '/pdk-image-sizes-test-' . getmypid() . '-' . bin2hex( random_bytes( 4 ) ) . '/' );
 
 @mkdir( ABSPATH . 'wp-admin/includes', 0777, true );
 file_put_contents( ABSPATH . 'wp-admin/includes/image.php', "<?php // stub\n" );
@@ -309,7 +309,7 @@ delete_option( PDK_Image_Sizes_Batch::STATE_OPTION );
 // AC-029 — een falende bijlage stopt de run niet
 // -------------------------------------------------------------------------
 
-$tmpdir = sys_get_temp_dir() . '/pdk-image-sizes-files-' . getmypid();
+$tmpdir = sys_get_temp_dir() . '/pdk-image-sizes-files-' . getmypid() . '-' . bin2hex( random_bytes( 4 ) );
 @mkdir( $tmpdir, 0777, true );
 $goed_bestand = $tmpdir . '/goed.jpg';
 file_put_contents( $goed_bestand, 'x' );

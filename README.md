@@ -73,13 +73,14 @@ Niet uitschakelbaar; deze drie worden onvoorwaardelijk geladen.
 | [**Levertijden**](docs/modules/delivery-time.md) | Levertijdtekst per weekdag met cutoff-tijd en product-uitzondering; shortcode `[levertijd]` (WooCommerce) |
 | [**SKU Beperken & Valideren**](docs/modules/sku-restriction.md) | SKU's beperkt tot `a-z A-Z 0-9 . -`; automatisch opschonen, duplicaten geblokkeerd, WP-CLI-conversie (WooCommerce) |
 | [**Language Cleaner**](docs/modules/language-checker.md) | Geïnstalleerde kerntalen verwijderen; verweesde vertaalbestanden opsporen |
-| [**AI-agent toegang (MCP)**](docs/modules/agent-abilities.md) | Eigen PHP, CSS en JS, plus bestaande Element Studio-bestanden, lees- en schrijfbaar maken voor een AI-agent via de Abilities API; vereist een gebruiker met code-editor-rechten; met OPcache-controle aan komt de ability `opcache-get-status` erbij |
+| [**AI-agent toegang (MCP)**](docs/modules/agent-abilities.md) | Eigen PHP, CSS en JS, plus bestaande Element Studio-bestanden, lees- en schrijfbaar maken voor een AI-agent via de Abilities API; vereist een gebruiker met code-editor-rechten; met OPcache-controle aan komt de ability `opcache-get-status` erbij, met Spam-monitor aan de ability `spam-get-findings` |
 | [**IMGX**](docs/modules/imgx.md) | WebP- en AVIF-versies naast bestaande JPEG's en PNG's zetten en uitserveren via `<picture>`; originelen blijven ongewijzigd |
 | [**Afbeeldingsmaten**](docs/modules/image-sizes.md) | Geregistreerde afbeeldingsmaten bekijken, aan/uit zetten, eigen maten aanmaken en de mediabibliotheek in batches opnieuw genereren |
 | [**Oxygen Element Studio**](docs/modules/oxygen-elements.md) | Opslaglocatie "PDK Elementen" voor Element Studio (Oxygen 6): elementen, macro's en presets uit de builder komen in `wp-content/uploads/pdk-theme-options/oxygen-elements/` en overleven updates; de tab toont en bewerkt de bestanden (element.php, twig, css) |
 | [**CSS Framework**](docs/modules/css-framework.md) | Fluid typografie en ruimte (Utopia, `clamp()` + `cqi`), basisstijlen voor koppen en `p`, flow-marges en de section als grid met banen (wide, popout, content, full); sync naar Oxygen-variabelen en MCP-abilities |
 | [**SEO Health Check**](docs/modules/seo-health-check.md) | On-page SEO-scan van berichten en pagina's (titels, beschrijvingen, alt-teksten, koppen, dunne content, interne links) met paginascores, geplande scans en launch checks; zes sub-tabs, alleen voor beheerders |
 | [**OPcache-controle**](docs/modules/opcache.md) | Live OPcache-status van de server (geheugen, hit rate, restarts, load) met een oordeel per check; alleen lezen, alleen voor beheerders, plus MCP-ability `opcache-get-status` |
+| [**Spam-monitor**](docs/modules/spam-monitor.md) | Zoekt geïnjecteerde spamlinks, nieuwe application passwords, verdachte beheerderssessies, wijzigingen in de beheerders en onbekende pluginmappen; dagelijkse scan met mail, directe melding, `wp pdk-scan` en MCP-ability `spam-get-findings`; alleen detectie |
 
 Modules met (WooCommerce) worden niet geladen zolang WooCommerce niet actief is, ook niet als de toggle aan staat. Hetzelfde geldt voor Oxygen Element Studio zonder actieve Oxygen 6.x.
 

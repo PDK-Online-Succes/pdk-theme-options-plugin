@@ -46,6 +46,12 @@ IMGX\Generator::clear_scheduled_events();
 // (niet bij een actieve losse plugin, die gebruikt dezelfde data).
 require_once __DIR__ . '/modules/seo-health-check/uninstall.php';
 
+// Spam-monitor: opties en de dagelijkse scan.
+delete_option( 'pdk_sm_admins' );
+delete_option( 'pdk_sm_last_hash' );
+delete_option( 'pdk_sm_last_scan' );
+wp_unschedule_hook( 'pdk_sm_daily' );
+
 // Verwijder gecachte GitHub-release-transients.
 global $wpdb;
 $wpdb->query(

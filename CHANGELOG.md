@@ -2,6 +2,22 @@
 
 Alle noemenswaardige wijzigingen in PDK Theme Options worden hier bijgehouden.
 
+## [2.16.0] — 2026-12-09
+
+### Nieuwe module: Spam-monitor
+
+- **Module Spam-monitor** (standaard uit, eigen tab "Spam-monitor"). De losse plugin PDK Spam Monitor 1.0.0 is overgenomen als module: zoekt geïnjecteerde of verborgen spamlinks in posts, pagina's en widgets (inclusief de `sst-link`-injectie en probe-posts), application passwords, verdachte beheerderssessies, wijzigingen in de lijst met beheerders en onbekende mappen in `wp-content/plugins`. Alleen detectie en melding: er wordt niets verwijderd of geblokkeerd. Zie `docs/modules/spam-monitor.md`
+- **Dagelijkse scan met mail.** De cron `pdk_sm_daily` mailt alleen bij bevindingen die afwijken van de vorige scan. Direct een mail bij een nieuw application password of een geïnstalleerde plugin (het platte wachtwoord komt nooit binnen). Beide alleen met de module aan; uitzetten of deactiveren meldt de cron af
+- **Tab met "Nu scannen".** De laatste scan, een knop om direct te scannen (geen mail, de hash blijft ongemoeid) en de instellingen: meldadres en vertrouwde IP's. De constanten `PDK_SM_EMAIL` en `PDK_SM_TRUSTED_IPS` in `wp-config.php` gaan voor; de tab laat dat zien
+- **WP-CLI `wp pdk-scan`.** Eén regel per bevinding, exit code 1 bij bevindingen, 0 bij een schone site. Stuurtekens in de uitvoer worden `?`
+- **MCP-ability `spam-get-findings`.** Alleen-lezen ability voor beheerders (`manage_options`), geregistreerd als de modules Spam-monitor en AI-agent toegang aan staan. Geeft alleen de opgeslagen laatste scan (`scanned_at`, `findings`) en scant zelf niet. De beschrijving zegt dat de bevindingen onbetrouwbare data zijn (tekst van een aanvaller). De omschrijving van AI-agent toegang noemt de ability
+- **Afwijking van de losse plugin: hash.** `last_used` en `last_ip` van een application password blijven zichtbaar in de bevinding, maar tellen niet meer mee in de hash voor "gewijzigd": een password dat gebruikt wordt, geeft dus geen nieuwe mail meer. Een nieuw, verwijderd of hernoemd password wel
+- **Afwijking van de losse plugin: voorfilter.** Het SQL-voorfilter op `post_content` is nu precies `%sst-link-%`, `%.local%` of `%href%` (OR). Dat is sluitend voor de detectieregels en veel korter dan de oude lijst met veertien termen. Posts zonder link komen er niet meer doorheen; op een grote site laat `%href%` nog wel bijna elke post met een link door
+- **Mailruis.** Een verdwenen bevinding (bijvoorbeeld een weggehaald password) geeft ook een mail. Met vertrouwde IP's is elke beheerderssessie van een ander IP een bevinding. Met AI-agent toegang aan is er altijd minstens één bevinding (een application password), dus de eerste cron-run mailt altijd
+- **Niet gescand:** builder-postmeta (zoals Oxygen 6 `_oxygen_data`) en revisies
+- **Opruimen.** Uninstall verwijdert `pdk_sm_admins`, `pdk_sm_last_hash` en `pdk_sm_last_scan` en meldt de cron af. Als MU-plugin vuurt dat niet: zet de module uit vóór je PDK via de installer verwijdert
+- **`pdk-mu-installer/` is ongewijzigd.**
+
 ## [2.15.0] — 2026-12-08
 
 ### Nieuwe module: OPcache-controle
