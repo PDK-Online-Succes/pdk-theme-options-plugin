@@ -70,4 +70,5 @@ WordPress-database: dev.local (Local by Flywheel). Zelftests via `php tests/run.
 ## Session state
 
 - Phase 2, slice 1 (enige slice). Local stack: dev.local + Mailpit.
-- Slice 1 klaar; alle AC-SM-001..016 PASS (H/L/T). Commit c92ff9e, PR #13 open. Next: daarna op verzoek merge/tag v2.16.0/release (geen pre-release). Testsite draait al de te taggen tree.
+- Afgerond. PR #13 gemerged (8e99cf2), tag `v2.16.0`, GitHub-release gepubliceerd (geen pre-release, `releases/latest` = v2.16.0). run.php op main: 16/0. Branch `feature/spam-monitor` verwijderd. Testsite draait de getagde tree, module aan.
+- Open punt: CHANGELOG/release-tekst zegt "met AI-agent toegang aan mailt de eerste cron-run altijd"; op de testsite had de baseline 0 bevindingen. Corrigeren in een volgende patch.
